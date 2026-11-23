@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comprendre le scoring ML — Cours progressif pour débuter</title>
+  <style>
+    :root { color-scheme: light; --ink: #1d2937; --blue: #174d73; --line: #cbd5df; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f7; color: var(--ink); font: 17px/1.65 system-ui, sans-serif; }
+    main { max-width: 980px; padding: 32px 40px; margin: 0 auto; background: white; overflow-wrap: anywhere; }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { font-size: 2.1rem; }
+    h2 { font-size: 1.65rem; color: var(--blue); }
+    h3 { font-size: 1.12rem; margin-top: 24px; }
+    a { color: #134f7a; text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid #9b5900; outline-offset: 3px; }
+    nav { padding: 16px 24px; border: 1px solid var(--line); border-radius: 8px; }
+    nav ol { columns: 2; padding-left: 24px; }
+    nav li { break-inside: avoid; margin: 5px 0; }
+    article { border-top: 2px solid var(--line); margin-top: 48px; padding-top: 16px; scroll-margin-top: 16px; }
+    .goal { padding: 10px 16px; border-left: 4px solid var(--blue); background: #eef5fa; }
+    .warning { padding: 12px 16px; border-left: 4px solid #9b5900; background: #fff6e7; }
+    .exercise { padding: 12px 16px; border: 1px dashed #718196; border-radius: 6px; }
+    pre { overflow-x: auto; padding: 18px; background: #182533; color: #f4f7fa; border-radius: 6px; font-size: 14px; line-height: 1.6; }
+    code { font-family: Consolas, monospace; }
+    :not(pre) > code { background: #eef1f5; padding: 1px 4px; border-radius: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { padding: 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #eef3f7; }
+    .table-scroll { overflow-x: auto; }
+    .quiz { margin-top: 24px; padding: 18px; background: #f6f8fb; border: 1px solid var(--line); border-radius: 8px; }
+    fieldset { min-width: 0; margin: 14px 0; padding: 12px 16px; border: 1px solid #aebdcc; }
+    legend { padding: 0 6px; font-weight: 650; }
+    label { display: block; padding: 7px 0; cursor: pointer; }
+    input { margin-right: 8px; }
+    button { padding: 9px 16px; margin: 6px 8px 6px 0; font: inherit; border: 1px solid var(--blue); border-radius: 5px; cursor: pointer; background: var(--blue); color: white; }
+    button[type="reset"] { color: var(--blue); background: white; }
+    .quiz-result { display: block; min-height: 1.65em; font-weight: bold; }
+    .correct { border: 2px solid #23723d; }
+    .incorrect { border: 2px solid #a13232; }
+    details { margin: 12px 0; }
+    summary { cursor: pointer; font-weight: 650; color: var(--blue); }
+    .chapter-end { display: flex; justify-content: space-between; gap: 16px; margin-top: 20px; font-size: 15px; }
+    footer { margin-top: 40px; color: #536172; font-size: 14px; }
+    @media (max-width: 650px) { main { padding: 20px 16px; } nav ol { columns: 1; } h1 { font-size: 1.7rem; } }
+    @media print {
+      @page { size: A4; margin: 16mm; }
+      body, main { background: white; font-size: 11pt; }
+      main { padding: 0; max-width: none; }
+      article { break-before: page; margin-top: 0; }
+      nav ol { columns: 1; }
+      pre { white-space: pre-wrap; color: black; background: #f1f1f1; font-size: 9pt; }
+      button, .chapter-end { display: none; }
+      fieldset, table, .goal, .warning { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header id="debut">
+    <p>Brief 3 · Formation guidée · Aucun prérequis en Machine Learning</p>
+    <h1>Comprendre le scoring ML, une étape à la fois</h1>
+    <p>Ce cours présente les fondements de l’apprentissage automatique à partir de zéro, puis les relie
+      au travail de ton <a href="optimisation_scoring.ipynb">notebook personnel</a>.
+      Il ne faut pas tout retenir d’un coup. L’objectif est de pouvoir expliquer
+      <strong>ce qui entre dans le code, ce que le code fait et ce qui en sort</strong>.</p>
+    <div class="goal">
+      <strong>Notre fil rouge :</strong> comprendre ce qu’apprendre et mesurer veulent dire.
+      Nous utiliserons des exemples de livraisons, de logements et de détection de spam avant d’appliquer
+      les notions au scoring. Nous allons des principes au pipeline sauvegardé.
+      Ce projet pédagogique n’est pas un système bancaire certifié.
+    </div>
+    <h2>Comment utiliser ce cours ?</h2>
+    <ol>
+      <li>Commence par le chapitre 0. Prévois environ 15 à 25 minutes par chapitre, sans contrainte de vitesse.
+        Le chapitre 8 sur les métriques est plus long : répartis-le en plusieurs séances.</li>
+      <li>Fais le petit exercice avant d’ouvrir sa correction. Écris ta réponse avec tes mots.</li>
+      <li>Réponds aux questions du quiz, puis clique sur <strong>Vérifier mes réponses</strong>.
+        Lis les corrections, même si tu as tout juste.</li>
+      <li>Si tu n’as pas toutes les bonnes réponses, relis le passage concerné avant de continuer. Le quiz aide à réviser :
+        il ne suffit pas à prouver que tu sais réaliser tout le projet.</li>
+    </ol>
+    <p>Les quiz fonctionnent localement, sans connexion ni envoi de données. Les réponses ne sont pas
+      sauvegardées après fermeture ou rechargement. Les blocs Python sont des exemples à lire :
+      cette page ne les exécute pas. Les extraits réutilisent parfois des variables présentées plus tôt.</p>
+    <noscript><p class="warning">JavaScript est désactivé : les corrections restent accessibles dans les
+      rubriques « Correction du quiz », mais le calcul automatique du score est indisponible.</p></noscript>
+  </header>
+
+  <nav aria-label="Sommaire">
+    <h2>Les 13 étapes, en commençant par les fondements</h2>
+    <ol start="0">
+      <li><a href="#ch0">Qu’est-ce qu’apprendre à partir de données ?</a></li>
+      <li><a href="#ch1">Python, notebook et Pandas</a></li>
+      <li><a href="#ch2">Cibles, train/test et fuite de données</a></li>
+      <li><a href="#ch3">Créer des variables métier</a></li>
+      <li><a href="#ch4">Imputer, standardiser et encoder</a></li>
+      <li><a href="#ch5">Comprendre les modèles et leurs réglages</a></li>
+      <li><a href="#ch6">Assembler un pipeline</a></li>
+      <li><a href="#ch7">Les cinq plis, la moyenne et l’écart-type</a></li>
+      <li><a href="#ch8">Comprendre et calculer les métriques</a></li>
+      <li><a href="#ch9">Optimiser avec Optuna</a></li>
+      <li><a href="#ch10">Figer, entraîner et évaluer une dernière fois</a></li>
+      <li><a href="#ch11">Sauvegarder et tester les pipelines</a></li>
+      <li><a href="#ch12">Interpréter, documenter et reprendre le travail</a></li>
+    </ol>
+    <p><a href="#glossaire">Glossaire express</a> · <a href="#carte">Carte complète du parcours</a></p>
+  </nav>
+
+  <article id="ch0">
+    <h2>0. Qu’est-ce que le Machine Learning, avant toute bibliothèque ?</h2>
+    <p class="goal"><strong>À la fin :</strong> distinguer règle écrite, règle apprise, apprentissage,
+      prédiction, perte et généralisation. Ce chapitre ne nécessite aucun code.</p>
+    <h3>Un programme classique applique une règle que tu écris</h3>
+    <p>Pour convertir des kilomètres en mètres, tu écris « multiplier par 1000 ». La règle est connue.
+      Pour estimer le prix d’un logement à partir de sa surface, il n’existe pas une règle exacte valable
+      pour tous les logements. Tu peux observer des ventes passées et chercher une approximation.</p>
+    <p>L’apprentissage automatique consiste à <strong>ajuster une règle à partir d’exemples</strong>.
+      Les données ne programment pas tout toutes seules : une personne choisit le problème, les informations
+      disponibles, la famille de règles et la façon de mesurer les erreurs.</p>
+    <h3>Une règle, des coefficients et des exemples</h3>
+    <p>Supposons une règle simple : <code>prix prédit = a × surface + b</code>.
+      Les lettres <code>a</code> et <code>b</code> sont des paramètres à apprendre.
+      Le nombre d’exemples n’est pas le nombre de paramètres : mille ventes peuvent servir à apprendre ces deux nombres.</p>
+    <p>Avec une règle candidate <code>prix = 2000 × surface</code>, un logement de 50 m² est prédit à 100 000 €.
+      S’il a été vendu 120 000 €, l’erreur absolue est 20 000 €. Une autre règle peut réduire cette erreur,
+      tout en l’augmentant sur d’autres logements. On doit regarder plusieurs exemples.</p>
+    <p>Chaque logement est une <strong>observation</strong> (une ligne du tableau).
+      Sa surface est une <strong>variable explicative</strong>, aussi appelée <strong>feature</strong>.
+      Le prix réel est la <strong>cible</strong>, connue pendant l’apprentissage mais à prédire pour un nouveau logement.
+      On note souvent les informations d’entrée <code>X</code> et les réponses connues <code>y</code>.</p>
+    <h3>Le cycle fondamental : proposer, mesurer, ajuster</h3>
+    <ol>
+      <li>Choisir une famille de modèles, par exemple des règles linéaires ou des arbres.</li>
+      <li>Produire des prédictions avec des paramètres candidats.</li>
+      <li>Mesurer une <strong>perte</strong> : un nombre qui décrit l’erreur selon une définition donnée.</li>
+      <li>Ajuster les paramètres pour réduire la perte sur les données d’entraînement.</li>
+      <li>Vérifier si la règle marche aussi sur des exemples qui n’ont pas servi à l’ajuster.</li>
+    </ol>
+    <p>Les algorithmes ne cherchent pas tous les paramètres de la même façon. Une régression linéaire peut
+      résoudre un problème mathématique ; un arbre cherche des découpages ; le boosting ajoute des corrections.
+      Il ne faut pas confondre ce processus avec Optuna, qui choisit des <em>réglages de l’algorithme</em>
+      à partir des résultats de validation.</p>
+    <h3>Prédire n’est pas apprendre</h3>
+    <p><strong>Entraînement :</strong> ajuster les paramètres à partir d’exemples.
+      <strong>Inférence :</strong> utiliser les paramètres déjà appris pour une nouvelle entrée.
+      Une bonne règle approximative ne connaît pas forcément la cause du phénomène : une association
+      statistique n’est pas une preuve de causalité.</p>
+    <h3>Pourquoi ne pas mémoriser tous les exemples ?</h3>
+    <p>Une règle qui retient le prix exact de chaque adresse passée peut être parfaite sur son cahier
+      d’entraînement, mais ne rien savoir d’une nouvelle adresse. La <strong>généralisation</strong> est la capacité
+      à fonctionner sur des exemples non appris. Le <strong>surapprentissage</strong> privilégie les détails
+      particuliers du train ; le <strong>sous-apprentissage</strong> utilise une règle trop limitée pour le signal.</p>
+    <p>Les données contiennent aussi du <strong>bruit</strong> : erreur de mesure, hasard, facteurs absents.
+      Deux logements de même surface n’ont pas forcément le même prix. Ajouter de la complexité ne supprime
+      pas automatiquement l’incertitude. Une distribution future différente de celle du train peut également
+      dégrader les performances : c’est un changement de distribution.</p>
+    <h3>Les grands types d’apprentissage</h3>
+    <ul>
+      <li><strong>Supervisé :</strong> exemples avec réponses connues ; régression pour une quantité,
+        classification pour une catégorie. C’est notre projet.</li>
+      <li><strong>Non supervisé :</strong> chercher une structure sans réponse cible fournie, par exemple
+        regrouper des clients similaires. Nous ne le mettons pas en œuvre ici.</li>
+      <li><strong>Par renforcement :</strong> apprendre des actions à partir de récompenses au fil d’interactions.
+        Ce n’est ni Optuna ni notre classification.</li>
+    </ul>
+    <p class="warning"><strong>Idée à retenir :</strong> le modèle apprend une approximation à partir
+      de données et d’un objectif. Un score élevé ne prouve ni qu’il comprend comme une personne, ni qu’il
+      a trouvé une cause, ni qu’il sera fiable dans toutes les situations.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> tu prédis le temps de livraison à partir de la distance.
+      Deux commandes à 10 km arrivent en 20 et 45 minutes. Pourquoi une prédiction unique ne peut-elle pas être exacte pour les deux ?
+      <details><summary>Voir la réponse</summary><p>La distance ne contient pas toute l’information : circulation,
+        préparation, météo, etc. Le modèle doit faire une approximation et ses erreurs peuvent être en partie irréductibles
+        avec les variables disponibles.</p></details></div>
+    <form class="quiz" id="quiz0"><h3>Quiz des fondements</h3>
+      <fieldset><legend>1. Apprendre un modèle signifie…</legend>
+        <label><input type="radio" name="q0a" data-correct="true">Ajuster une règle à partir des exemples selon un objectif.</label>
+        <label><input type="radio" name="q0a">Découvrir avec certitude les causes du phénomène.</label></fieldset>
+      <fieldset><legend>2. Une règle parfaite sur les exemples mémorisés prouve-t-elle la généralisation ?</legend>
+        <label><input type="radio" name="q0b">Oui, aucun autre test n’est utile.</label>
+        <label><input type="radio" name="q0b" data-correct="true">Non, elle doit être évaluée sur des exemples non appris.</label></fieldset>
+      <fieldset><legend>3. Une perte sert à…</legend>
+        <label><input type="radio" name="q0c" data-correct="true">Quantifier l’erreur selon une définition choisie.</label>
+        <label><input type="radio" name="q0c">Garantir que les données ne contiennent aucun bruit.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol>
+        <li>L’apprentissage ajuste une règle ; il ne prouve pas la causalité.</li>
+        <li>Mémorisation et fonctionnement sur de nouveaux exemples sont deux choses différentes.</li>
+        <li>Une perte mesure l’erreur. Sa définition dépend de ce que l’on veut pénaliser.</li>
+      </ol></details>
+    </form>
+    <div class="chapter-end"><a href="#debut">Sommaire</a><a href="#ch1">Passer aux données et à Python →</a></div>
+  </article>
+
+  <article id="ch1">
+    <h2>1. Python, notebook et Pandas : savoir ce que l’on manipule</h2>
+    <p class="goal"><strong>À la fin :</strong> distinguer une variable, une fonction, un DataFrame et une cellule de notebook.</p>
+    <h3>Le notebook est un cahier, le noyau est le moteur</h3>
+    <p>Une cellule <strong>Markdown</strong> contient des explications. Une cellule <strong>Code</strong>
+      contient des instructions Python. Le <strong>noyau</strong> est le processus Python qui exécute
+      ces instructions et garde les variables en mémoire. Le fichier <code>.ipynb</code> conserve les
+      cellules et leurs sorties enregistrées, mais pas toute la mémoire du noyau.</p>
+    <p>Si tu modifies une cellule sans la réexécuter, sa sortie peut être ancienne. Si tu exécutes les cellules
+      dans le désordre, le programme peut utiliser d’anciennes variables. Après redémarrage du noyau, exécuter
+      dans l’ordre recrée les variables ; il ne faut pas recopier tout le code.</p>
+    <h3>Lire la syntaxe sans paniquer</h3>
+    <pre><code>import pandas as pd
+df = pd.read_csv("credit_risk_dataset.csv")
+df.head()</code></pre>
+    <ul>
+      <li><code>import pandas as pd</code> charge une bibliothèque et lui donne le nom court <code>pd</code>.</li>
+      <li><code>df = ...</code> associe le nom <code>df</code> au résultat de l’expression à droite.
+        <code>=</code> affecte une valeur ; <code>==</code> compare deux valeurs.</li>
+      <li><code>read_csv(...)</code> appelle une fonction. Les parenthèses contiennent ses arguments.</li>
+      <li><code>df.head()</code> appelle une méthode de l’objet <code>df</code> et affiche les premières lignes.</li>
+    </ul>
+    <p>Un <strong>DataFrame</strong> est un tableau avec des colonnes nommées et un index de lignes.
+      Dans notre CSV, une ligne représente un dossier. <code>df["decision_octroi"]</code> sélectionne une colonne
+      et renvoie une <strong>Series</strong>, c’est-à-dire une suite de valeurs indexées.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Instruction</th><th>Question à laquelle elle répond</th></tr></thead>
+      <tbody>
+        <tr><td><code>df.shape</code></td><td>Combien de lignes et de colonnes ? Ici : (1200, 17).</td></tr>
+        <tr><td><code>df.info()</code> ou <code>df.dtypes</code></td><td>Quels types ? Nombres, texte, etc.</td></tr>
+        <tr><td><code>df.isna().sum()</code></td><td>Combien de valeurs manquantes par colonne ?</td></tr>
+        <tr><td><code>df["decision_octroi"].value_counts()</code></td><td>Combien de 0 et de 1 ?</td></tr>
+        <tr><td><code>value_counts(normalize=True)</code></td><td>Quelles proportions ? 0,623 représente 62,3 %.</td></tr>
+        <tr><td><code>df.describe()</code></td><td>Quels minimums, maximums, moyennes et quantiles numériques ?</td></tr>
+      </tbody>
+    </table></div>
+    <p><code>isna()</code> produit des booléens : vrai si la valeur est manquante. Leur somme compte les
+      valeurs manquantes ; leur moyenne donne la proportion. Un zéro, un refus ou le texte « INCONNU »
+      ne sont pas automatiquement des valeurs manquantes. Avec zéro valeur manquante, il peut encore exister
+      des valeurs incohérentes ou des doublons.</p>
+    <p><code>df.copy()</code> crée une copie du tableau pour préserver l’original. <code>df.drop(columns=[...])</code>
+      renvoie un tableau sans certaines colonnes, sans supprimer de lignes ni modifier <code>df</code> par défaut.</p>
+    <p class="warning"><strong>Ton erreur rencontrée :</strong> <code>"decision_octroi "</code> avec un espace final
+      n’est pas <code>"decision_octroi"</code>. Un <code>KeyError</code> signifie ici que le nom demandé est introuvable.
+      Un <code>NameError</code> signale souvent une variable non créée dans le noyau.</p>
+    <p>Un chemin relatif comme <code>Path("..") / "credit_risk_dataset.csv"</code> dépend du répertoire de travail,
+      pas forcément de l’emplacement du notebook. <code>Path.cwd()</code> permet de le voir ;
+      <code>.resolve()</code> donne le chemin absolu et <code>.exists()</code> vérifie l’existence.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> explique pourquoi 748 refus et 452 accords représentent
+      bien 1 200 dossiers. Quelle classe est minoritaire ?
+      <details><summary>Voir la réponse</summary><p>748 + 452 = 1200. Les accords, codés 1, sont minoritaires : 452/1200 ≈ 37,7 %.</p></details>
+    </div>
+    <form class="quiz" id="quiz1">
+      <h3>Quiz du chapitre 1</h3>
+      <fieldset><legend>1. Que contient un DataFrame dans ce projet ?</legend>
+        <label><input type="radio" name="q1a" data-correct="true">Un tableau de dossiers, avec lignes et colonnes.</label>
+        <label><input type="radio" name="q1a">Un modèle déjà entraîné.</label></fieldset>
+      <fieldset><legend>2. Une sortie affichée prouve-t-elle que la cellule modifiée a été réexécutée ?</legend>
+        <label><input type="radio" name="q1b">Oui, toujours.</label>
+        <label><input type="radio" name="q1b" data-correct="true">Non, la sortie peut appartenir à une ancienne exécution.</label></fieldset>
+      <fieldset><legend>3. Sans option particulière, df.drop(columns=["id_dossier"])…</legend>
+        <label><input type="radio" name="q1c">Supprime des dossiers de df.</label>
+        <label><input type="radio" name="q1c" data-correct="true">Renvoie un tableau sans cette colonne et laisse df intact.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button>
+      <output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol>
+        <li>Un DataFrame est le tableau des données, pas un modèle.</li>
+        <li>Les sorties peuvent être anciennes : vérifier l’ordre et les numéros d’exécution.</li>
+        <li><code>columns=</code> désigne des colonnes ; sans <code>inplace=True</code>, le tableau original reste intact.</li>
+      </ol></details>
+    </form>
+    <div class="chapter-end"><a href="#debut">Sommaire</a><a href="#ch2">Étape suivante : les cibles et les séparations →</a></div>
+  </article>
+
+  <article id="ch2">
+    <h2>2. Ce que l’on prédit, et les données que l’on garde à l’écart</h2>
+    <p class="goal"><strong>À la fin :</strong> expliquer X, y, régression, classification, train, validation, test et fuite de données.</p>
+    <h3>Les questions et les réponses</h3>
+    <p>Dans l’<strong>apprentissage supervisé</strong>, nous avons des exemples avec leurs réponses connues.
+      Le modèle cherche une relation entre les caractéristiques d’un dossier et sa réponse.</p>
+    <ul>
+      <li><strong>X</strong> contient les informations utilisées pour prédire : revenu, durée, contrat…</li>
+      <li><strong>y</strong> contient la cible, c’est-à-dire la réponse que l’on veut apprendre à prédire.</li>
+      <li>Une <strong>régression</strong> prédit une quantité numérique : <code>score_credit</code>, entre 300 et 850 dans ce dataset.</li>
+      <li>Une <strong>classification</strong> prédit une catégorie : <code>decision_octroi</code>, 0 = refus, 1 = accord.</li>
+    </ul>
+    <pre><code>X = df.drop(columns=["id_dossier", "score_credit", "decision_octroi"])
+y_reg = df["score_credit"]
+y_clf = df["decision_octroi"]</code></pre>
+    <p>Les deux cibles sont exclues de X pour les deux défis. Donner la réponse au modèle serait comme donner
+      le corrigé pendant l’examen. Nous ne supposons pas non plus que l’autre résultat soit connu à l’inférence.
+      L’identifiant n’est pas une caractéristique financière à apprendre.</p>
+    <h3>Trois rôles, deux niveaux de séparation</h3>
+    <table><thead><tr><th>Rôle</th><th>Utilisation</th></tr></thead><tbody>
+      <tr><td>Train</td><td>Apprendre les paramètres du prétraitement et du modèle.</td></tr>
+      <tr><td>Validation interne</td><td>Comparer les recettes et régler les hyperparamètres, à l’intérieur du train.</td></tr>
+      <tr><td>Test final</td><td>Mesurer les modèles retenus après avoir figé les choix.</td></tr>
+    </tbody></table>
+    <p>Nous réservons 20 % des données : <strong>960 dossiers train et 240 test</strong>.
+      Les validations à cinq plis seront ensuite construites dans les 960 dossiers, pas dans les 1 200.
+      <code>train_test_split(X, y_reg, y_clf, ...)</code> découpe les trois objets ensemble pour garder les mêmes dossiers.</p>
+    <p><code>stratify=y_clf</code> préserve approximativement la proportion de chaque classe.
+      <code>random_state=42</code> fixe l’aléatoire pour reproduire le découpage avec les mêmes données.
+      42 n’a pas de pouvoir spécial et ne garantit pas une bonne performance.</p>
+    <h3>La fuite de données</h3>
+    <p>Il y a <strong>data leakage</strong> lorsque des informations indisponibles au moment d’une vraie prédiction
+      influencent l’apprentissage ou la sélection. Par exemple : utiliser la cible dans X, choisir les
+      hyperparamètres selon le test, ou calculer les médianes sur train + test avant de séparer.</p>
+    <p>Un diagnostic structurel ne revient pas à entraîner un modèle. En revanche, les explorations qui guident
+      le choix des variables et des traitements doivent rester sur le train. Les dossiers d’un même client
+      présents plusieurs fois demanderaient aussi un découpage par groupes pour éviter les recoupements.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> pour gagner du temps, tu calcules la moyenne du revenu sur
+      les 1 200 dossiers pour standardiser le train. Pourquoi est-ce un problème ?
+      <details><summary>Voir la réponse</summary><p>Le test influence le prétraitement du train. Le pipeline doit apprendre cette moyenne
+        sur les données d’entraînement de chaque pli, puis sur le train complet lors de l’entraînement final.</p></details></div>
+    <form class="quiz" id="quiz2"><h3>Quiz du chapitre 2</h3>
+      <fieldset><legend>1. Dans ce dataset, decision_octroi = 1 signifie…</legend>
+        <label><input type="radio" name="q2a" data-correct="true">Accord du prêt.</label>
+        <label><input type="radio" name="q2a">Refus du prêt.</label></fieldset>
+      <fieldset><legend>2. Où peut-on choisir les hyperparamètres ?</legend>
+        <label><input type="radio" name="q2b">Sur le test final, puis annoncer son score.</label>
+        <label><input type="radio" name="q2b" data-correct="true">Sur les validations internes du train.</label></fieldset>
+      <fieldset><legend>3. Que fait la stratification ?</legend>
+        <label><input type="radio" name="q2c" data-correct="true">Elle conserve approximativement les proportions de classes.</label>
+        <label><input type="radio" name="q2c">Elle transforme toujours les classes en 50 % / 50 %.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>1 signifie accord ; 0 signifie refus.</li>
+        <li>La sélection se fait dans le train. Le test n’intervient qu’après le gel.</li>
+        <li>Stratifier préserve le déséquilibre ; cela ne rééquilibre pas les classes.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch1">← Revoir Pandas</a><a href="#ch3">Variables métier →</a></div>
+  </article>
+
+  <article id="ch3">
+    <h2>3. Le feature engineering : expliciter une information métier</h2>
+    <p class="goal"><strong>À la fin :</strong> calculer nos deux variables dérivées et expliquer leurs limites.</p>
+    <p>Une <strong>feature</strong> est une variable explicative. Le <strong>feature engineering</strong>
+      crée des variables à partir de celles qui existent. L’idée est de rendre une relation utile plus facile
+      à apprendre ; ce n’est pas une garantie de gain.</p>
+    <h3>Exemple simple</h3>
+    <p>Revenu = 3 000 €/mois ; montant demandé = 12 000 € ; durée = 24 mois ; épargne = 6 000 €.</p>
+    <ul>
+      <li>Mensualité simplifiée : 12000 / 24 = <strong>500 €/mois</strong>.</li>
+      <li>Reste à vivre estimé : 3000 − 500 = <strong>2500 €/mois</strong>.</li>
+      <li>Ratio épargne/emprunt : 6000 / 12000 = <strong>0,5, soit 50 %</strong>.</li>
+    </ul>
+    <p>Le reste à vivre n’est pas un ratio : il a une unité monétaire par mois.
+      La mensualité exclut intérêts et assurance ; le calcul ne déduit pas les autres crédits, le loyer ou les dépenses.
+      Le nom « estimé » rappelle que ce n’est pas le budget réellement disponible.</p>
+    <h3>Comprendre la fonction utilisée dans ton notebook</h3>
+    <pre><code>def ajouter_variables_metier(X):
+    X = X.copy()
+    duree = X["duree_mois"].where(X["duree_mois"] &gt; 0)
+    montant = X["montant_demande"].where(X["montant_demande"] &gt; 0)
+    X["reste_a_vivre_estime"] = X["revenu_mensuel"] - X["montant_demande"] / duree
+    X["ratio_epargne_emprunt"] = X["epargne_globale"] / montant
+    return X</code></pre>
+    <p><code>def</code> définit une fonction ; <code>return</code> renvoie son résultat.
+      <code>where(condition)</code> conserve les valeurs lorsque la condition est vraie, sinon crée une valeur manquante.
+      Une durée nulle, négative ou manquante ne doit pas provoquer une division infinie.
+      Nous ne supprimons pas le dossier : l’imputation traitera la variable dérivée manquante.</p>
+    <p>Cette transformation n’apprend aucune statistique globale : chaque ratio dépend seulement de sa ligne.
+      Elle est tout de même intégrée au pipeline pour appliquer la même recette à l’entraînement et aux futures prédictions.
+      Aucun calcul ne doit utiliser une cible pour créer une feature.</p>
+    <p class="warning">Un ratio supérieur à 1 n’est pas automatiquement une erreur :
+      30 000 € d’épargne pour 20 000 € demandés donnent 1,5. Pour vérifier l’utilité des variables,
+      comparer avec/sans sur les mêmes plis du train. Ne pas choisir en fonction du test final.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> revenu 2400 €, montant 6000 €, durée 12 mois, épargne 1500 €.
+      Calcule les deux variables.
+      <details><summary>Voir la réponse</summary><p>Mensualité estimée : 500 €. Reste à vivre estimé : 1900 €/mois.
+        Ratio : 0,25 = 25 %.</p></details></div>
+    <form class="quiz" id="quiz3"><h3>Quiz du chapitre 3</h3>
+      <fieldset><legend>1. Le reste à vivre estimé déduit-il toutes les dépenses du ménage ?</legend>
+        <label><input type="radio" name="q3a">Oui, son nom suffit à le garantir.</label>
+        <label><input type="radio" name="q3a" data-correct="true">Non, notre formule ne déduit que la mensualité simplifiée.</label></fieldset>
+      <fieldset><legend>2. Si la durée vaut zéro, que prévoit notre fonction ?</legend>
+        <label><input type="radio" name="q3b" data-correct="true">Une valeur dérivée manquante, sans supprimer la ligne.</label>
+        <label><input type="radio" name="q3b">Un score de crédit automatiquement nul.</label></fieldset>
+      <fieldset><legend>3. Ajouter une variable métier améliore-t-il forcément le modèle ?</legend>
+        <label><input type="radio" name="q3c">Oui, plus de colonnes signifie toujours plus de précision.</label>
+        <label><input type="radio" name="q3c" data-correct="true">Non, le gain doit être mesuré sur les validations du train.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>Notre indicateur exclut de nombreuses charges.</li>
+        <li>La valeur invalide devient manquante, puis est imputée dans le pipeline.</li>
+        <li>Une feature peut être utile, redondante ou nuisible. Il faut comparer.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch2">← X et y</a><a href="#ch4">Préparer les données →</a></div>
+  </article>
+
+  <article id="ch4">
+    <h2>4. Le prétraitement : transformer le tableau pour le modèle</h2>
+    <p class="goal"><strong>À la fin :</strong> distinguer imputation, standardisation, encodage et apprentissage du prétraitement.</p>
+    <h3>Branche numérique : médiane puis standardisation</h3>
+    <p><strong>Imputer</strong> consiste à remplacer une valeur manquante par une valeur de substitution.
+      Ce n’est pas retrouver magiquement la vraie valeur. La <strong>médiane</strong> est le milieu d’une liste triée :
+      pour 1000, 2000, 9000, elle vaut 2000. Elle est moins sensible aux valeurs extrêmes que la moyenne.</p>
+    <pre><code>branche_numerique = Pipeline([
+    ("imputation", SimpleImputer(strategy="median")),
+    ("standardisation", StandardScaler()),
+])</code></pre>
+    <p><code>StandardScaler</code> apprend une moyenne μ et un écart-type σ par colonne, puis transforme
+      approximativement selon <code>z = (x − μ) / σ</code>. Un revenu de 4000 avec μ = 3000 et σ = 1000
+      devient 1. Il ne s’agit ni d’un pourcentage ni d’un classement entre 0 et 1.</p>
+    <p>Les unités très différentes peuvent perturber certains modèles, notamment linéaires régularisés.
+      Les arbres en ont généralement moins besoin, mais le brief impose cette branche standardisée.
+      L’ordre est important : imputer puis standardiser.</p>
+    <h3>Branche catégorielle : constante puis OneHot</h3>
+    <pre><code>branche_categorielle = Pipeline([
+    ("imputation", SimpleImputer(strategy="constant", fill_value="INCONNU")),
+    ("encodage", OneHotEncoder(handle_unknown="ignore")),
+])</code></pre>
+    <p>Pour un contrat manquant, on utilise « INCONNU ». <strong>OneHot</strong> crée une colonne par
+      catégorie apprise : CDI peut devenir [1, 0], CDD [0, 1]. Cela évite de prétendre que CDI = 1 et CDD = 2
+      forment une grandeur financière ordonnée.</p>
+    <p><code>handle_unknown="ignore"</code> permet de transformer une catégorie jamais vue sans erreur :
+      avec cet encodage sans suppression de catégorie, son bloc de colonnes est nul.
+      Cela ne garantit pas une bonne prédiction. Si « INCONNU » n’a pas été rencontré au fit, il peut
+      également être une catégorie inconnue au moment de transformer.</p>
+    <h3>Un aiguillage : ColumnTransformer</h3>
+    <p><code>ColumnTransformer</code> envoie chaque colonne vers la bonne branche puis rassemble les résultats.
+      <code>make_column_selector(dtype_include="number")</code> repère les numériques ;
+      <code>dtype_exclude="number"</code> repère les autres dans notre tableau.
+      Une donnée catégorielle codée en nombre, comme 0/1, peut donc rester dans la branche numérique : le type
+      informatique et le sens métier ne sont pas toujours identiques.</p>
+    <p>OneHot peut produire une matrice <strong>creuse</strong> (stockage surtout des valeurs non nulles)
+      ou <strong>dense</strong>. Certains estimateurs exigent du dense ; il faut vérifier la compatibilité.
+      Les marqueurs manquants <code>np.nan</code> et <code>pd.NA</code> peuvent aussi demander une normalisation selon
+      les types Pandas et les versions utilisées. Les tests vérifient les cas effectivement supportés.</p>
+    <p class="warning"><strong>Piège principal :</strong> <code>fit_transform</code> sur tout le dataset avant la CV
+      ferait apprendre les statistiques des validations. Le prétraitement doit apprendre dans chaque pli du train.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> au fit, le scaler apprend μ = 3000 et σ = 1000.
+      Un dossier test a un revenu de 5000. Quelle moyenne utiliser ?
+      <details><summary>Voir la réponse</summary><p>La moyenne 3000 du train, pas une nouvelle moyenne du test.
+        La valeur standardisée est (5000 − 3000)/1000 = 2.</p></details></div>
+    <form class="quiz" id="quiz4"><h3>Quiz du chapitre 4</h3>
+      <fieldset><legend>1. Imputer par la médiane signifie…</legend>
+        <label><input type="radio" name="q4a" data-correct="true">Utiliser une substitution apprise sur le train, pas la vraie valeur retrouvée.</label>
+        <label><input type="radio" name="q4a">Retrouver avec certitude la valeur originale.</label></fieldset>
+      <fieldset><legend>2. Lors d’une prédiction, le scaler doit-il recalculer ses statistiques sur le test ?</legend>
+        <label><input type="radio" name="q4b">Oui, pour mieux s’adapter au test.</label>
+        <label><input type="radio" name="q4b" data-correct="true">Non, il réutilise celles apprises sur le train.</label></fieldset>
+      <fieldset><legend>3. handle_unknown="ignore" garantit…</legend>
+        <label><input type="radio" name="q4c">Une prédiction juste pour chaque nouvelle catégorie.</label>
+        <label><input type="radio" name="q4c" data-correct="true">La transformation sans cette erreur de catégorie inconnue, pas la qualité prédictive.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>L’imputation est une estimation pratique.</li>
+        <li>Recalculer sur le test ferait varier la recette et contaminer l’évaluation.</li>
+        <li>Ignorer une catégorie inconnue évite le crash ; le modèle manque toujours d’information sur cette catégorie.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch3">← Variables métier</a><a href="#ch5">Comprendre les modèles →</a></div>
+  </article>
+
+  <article id="ch5">
+    <h2>5. Les modèles : une recette n’est pas encore un apprentissage</h2>
+    <p class="goal"><strong>À la fin :</strong> distinguer familles d’algorithmes, paramètres appris et hyperparamètres.</p>
+    <h3>Un arbre de décision</h3>
+    <p>Un arbre pose des questions successives : « revenu inférieur à un seuil ? », « incident précédent ? ».
+      Il apprend ses découpages à partir des exemples. À la fin, une <strong>feuille</strong> fournit une prédiction.
+      Trop de découpages peuvent mémoriser les détails du train ; trop peu peuvent rater des relations utiles.</p>
+    <h3>Random Forest : plusieurs arbres et une décision collective</h3>
+    <p>Une forêt entraîne de nombreux arbres avec des échantillons et choix de variables aléatoires.
+      En régression, leurs sorties sont moyennées. En classification, Scikit-Learn agrège leurs probabilités
+      et choisit une classe. L’idée est de réduire la fragilité d’un arbre unique.</p>
+    <h3>Gradient Boosting : des corrections successives</h3>
+    <p>Le boosting construit les arbres l’un après l’autre pour améliorer les erreurs selon une fonction
+      de perte. En régression quadratique, l’intuition est de corriger les résidus ; en classification,
+      il s’agit d’une correction de la perte, pas simplement d’ajouter les dossiers mal classés.
+      <code>learning_rate</code> limite le poids de chaque correction.</p>
+    <h3>Les réglages avant l’entraînement</h3>
+    <table><thead><tr><th>Hyperparamètre</th><th>Effet</th></tr></thead><tbody>
+      <tr><td><code>n_estimators</code></td><td>Nombre d’arbres ; influence durée, capacité et régularisation selon la famille.</td></tr>
+      <tr><td><code>max_depth</code></td><td>Profondeur maximale : limite la complexité des arbres.</td></tr>
+      <tr><td><code>min_samples_leaf</code></td><td>Nombre minimal de dossiers dans une feuille ; évite des feuilles trop spécifiques.</td></tr>
+      <tr><td><code>learning_rate</code></td><td>Pour le boosting : poids des corrections, à considérer avec le nombre d’arbres.</td></tr>
+      <tr><td><code>random_state</code></td><td>Fixe l’aléatoire, pas la qualité du modèle.</td></tr>
+    </tbody></table>
+    <p>Ces valeurs sont choisies <strong>avant</strong> le fit : ce sont des hyperparamètres.
+      Les seuils et les valeurs des feuilles sont appris <strong>pendant</strong> le fit : ce sont des paramètres appris.
+      Un constructeur tel que <code>RandomForestRegressor(random_state=42)</code> prépare un objet non entraîné.</p>
+    <p><strong>Sous-apprentissage :</strong> recette trop limitée pour le signal.
+      <strong>Surapprentissage :</strong> mémorisation des particularités du train, avec mauvaise généralisation.
+      Un score train élevé ne suffit donc pas.</p>
+    <p>Des modèles naïfs <code>DummyRegressor</code> et <code>DummyClassifier</code> servent de références.
+      Ridge, régression logistique, Extra Trees ou d’autres boostings sont envisageables, mais aucun
+      n’est automatiquement meilleur. Dans le brief, deux familles suffisent pour la comparaison demandée.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> distinguer « profondeur maximale 3 » et « seuil de revenu appris 2800 € ».
+      <details><summary>Voir la réponse</summary><p>La profondeur maximale est un hyperparamètre choisi.
+        Le seuil de revenu est un paramètre appris à partir des données.</p></details></div>
+    <form class="quiz" id="quiz5"><h3>Quiz du chapitre 5</h3>
+      <fieldset><legend>1. Qu’est-ce qu’un hyperparamètre ?</legend>
+        <label><input type="radio" name="q5a" data-correct="true">Un réglage choisi avant l’apprentissage.</label>
+        <label><input type="radio" name="q5a">Une réponse prédite pour un client.</label></fieldset>
+      <fieldset><legend>2. Quelle est l’idée du Gradient Boosting ?</legend>
+        <label><input type="radio" name="q5b">Entraîner tous les arbres indépendamment, sans corrections successives.</label>
+        <label><input type="radio" name="q5b" data-correct="true">Ajouter des arbres successifs qui améliorent la perte.</label></fieldset>
+      <fieldset><legend>3. Un modèle très bon sur le train est-il forcément bon sur de nouveaux dossiers ?</legend>
+        <label><input type="radio" name="q5c">Oui.</label>
+        <label><input type="radio" name="q5c" data-correct="true">Non, il peut avoir surappris.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>Les hyperparamètres sont les réglages de la recette.</li>
+        <li>Le boosting est séquentiel, contrairement à l’intuition d’une forêt.</li>
+        <li>Il faut évaluer des données non utilisées pour entraîner la copie concernée.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch4">← Prétraitement</a><a href="#ch6">Assembler le pipeline →</a></div>
+  </article>
+
+  <article id="ch6">
+    <h2>6. Le pipeline : assembler les étapes dans le bon ordre</h2>
+    <p class="goal"><strong>À la fin :</strong> lire les couples d’étapes, comprendre fit/predict, clone, deepcopy et set_params.</p>
+    <pre><code>pipeline_regression = Pipeline([
+    ("variables_metier", FunctionTransformer(ajouter_variables_metier)),
+    ("pretraitement", clone(pretraitement)),
+    ("modele", RandomForestRegressor(random_state=42)),
+])</code></pre>
+    <p>Une liste <code>[...]</code> contient ici des couples <code>("nom", objet)</code>.
+      Le nom est une étiquette ; l’objet réalise le travail. La sortie d’une étape devient l’entrée de la suivante :
+      <strong>données brutes → variables métier → prétraitement → estimateur</strong>.</p>
+    <p><code>FunctionTransformer</code> adapte une fonction au mécanisme Scikit-Learn.
+      On écrit <code>ajouter_variables_metier</code> <strong>sans parenthèses</strong> pour fournir la fonction
+      à appeler plus tard ; <code>ajouter_variables_metier(X)</code> l’appellerait immédiatement.</p>
+    <h3>Les trois verbes à ne pas confondre</h3>
+    <table><thead><tr><th>Opération</th><th>Ce qu’elle fait</th></tr></thead><tbody>
+      <tr><td>Construire le Pipeline</td><td>Définir la recette. Rien n’est entraîné.</td></tr>
+      <tr><td><code>fit(X_train, y_train)</code></td><td>Apprendre le prétraitement et le modèle sur les exemples d’entraînement.</td></tr>
+      <tr><td><code>predict(X_nouveau)</code></td><td>Transformer avec ce qui est déjà appris, puis prédire sans réapprendre.</td></tr>
+    </tbody></table>
+    <p><code>fit_transform</code> apprend puis transforme pour un transformateur.
+      <code>transform</code> applique seulement ses transformations. L’estimateur final du pipeline reçoit
+      les features transformées ; il n’a pas besoin de recevoir tes colonnes brutes directement.</p>
+    <h3>Copier et modifier sans perdre le fil</h3>
+    <ul>
+      <li><code>clone(pipeline)</code> copie la recette et ses réglages, mais <strong>pas</strong> l’apprentissage.
+        Utile pour essayer d’autres hyperparamètres sans modifier l’original.</li>
+      <li><code>deepcopy(pipeline)</code> conserve aussi l’apprentissage.
+        Utile quand on prépare une copie entraînée pour l’export.</li>
+      <li><code>.get_params()</code> lit les réglages.</li>
+      <li><code>.set_params(modele__max_depth=2)</code> change <code>max_depth</code>
+        dans l’étape appelée <code>modele</code>. Le double underscore exprime ce chemin.</li>
+      <li><code>.named_steps["modele"]</code> accède à l’objet de cette étape.</li>
+    </ul>
+    <p>Le pipeline aide à éviter les fuites lorsque son fit est exécuté seulement sur le train adéquat.
+      Il ne protège pas d’une cible laissée dans X ou d’un tuning effectué sur le test final.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> tu clones un pipeline déjà entraîné.
+      Peux-tu directement prédire avec la copie ?
+      <details><summary>Voir la réponse</summary><p>Non : clone efface l’apprentissage. Il faut entraîner la copie.
+        Pour conserver un pipeline entraîné, deepcopy est adapté à notre usage.</p></details></div>
+    <form class="quiz" id="quiz6"><h3>Quiz du chapitre 6</h3>
+      <fieldset><legend>1. Déclarer un Pipeline entraîne-t-il les arbres ?</legend>
+        <label><input type="radio" name="q6a">Oui.</label>
+        <label><input type="radio" name="q6a" data-correct="true">Non, il faut un fit.</label></fieldset>
+      <fieldset><legend>2. Que signifie modele__max_depth ?</legend>
+        <label><input type="radio" name="q6b" data-correct="true">Le réglage max_depth de l’étape nommée modele.</label>
+        <label><input type="radio" name="q6b">Une colonne obligatoire du CSV.</label></fieldset>
+      <fieldset><legend>3. Quelle copie conserve l’apprentissage dans notre export ?</legend>
+        <label><input type="radio" name="q6c">clone.</label>
+        <label><input type="radio" name="q6c" data-correct="true">deepcopy.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>Déclaration = recette ; fit = apprentissage.</li>
+        <li>Le double underscore adresse un réglage imbriqué.</li><li>deepcopy conserve l’état appris ; clone produit une recette non entraînée.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch5">← Modèles</a><a href="#ch7">Validation croisée →</a></div>
+  </article>
+
+  <article id="ch7">
+    <h2>7. Les cinq plis : entraîner et évaluer plusieurs copies</h2>
+    <p class="goal"><strong>À la fin :</strong> savoir ce que fait cross_validate et expliquer moyenne ± écart-type.</p>
+    <p>La <strong>validation croisée</strong> découpe les 960 dossiers du train en cinq groupes.
+      À chaque tour, quatre groupes entraînent une copie et le cinquième la valide.
+      Chaque dossier sert une fois à la validation. Ici, les groupes contiennent 192 dossiers :
+      768 pour apprendre et 192 pour valider à chaque tour.</p>
+    <pre><code>cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+plis = list(cv.split(X_train, y_clf_train))
+scores_reg = cross_validate(
+    pipeline_regression, X_train, y_reg_train,
+    cv=plis, scoring="r2", error_score="raise",
+)</code></pre>
+    <p><code>StratifiedKFold</code> conserve approximativement les proportions de refus/accords dans chaque pli.
+      Il ne peut pas être directement appliqué à notre cible continue de score. Nous construisons
+      les indices à partir de la décision, puis réutilisons ces indices pour la régression.
+      La décision sert au découpage, jamais comme feature de régression.</p>
+    <p><code>list(...)</code> garde les indices pour les réutiliser exactement.
+      Ne pas réordonner ou supprimer des lignes après leur création sans refaire les plis et les cibles alignées.</p>
+    <h3>Pas besoin d’un fit avant cross_validate</h3>
+    <p><code>cross_validate</code> crée des copies, les entraîne, prédit et calcule les scores.
+      Le pipeline d’origine reste non entraîné. L’imputation, la standardisation et l’encodage sont
+      réappris dans chaque copie sur ses 768 dossiers, pas sur les 960 avant la CV.</p>
+    <p><code>test_score</code>, ou <code>test_r2</code> avec plusieurs scorers,
+      désigne la <strong>validation de chaque pli</strong>, pas <code>X_test</code>.
+      <code>fit_time</code> décrit les durées d’entraînement.
+      <code>error_score="raise"</code> garde les échecs visibles.
+      <code>n_jobs=1</code> évite de multiplier ici les travaux en parallèle ; empiler plusieurs niveaux de
+      parallélisme peut surcharger la machine.</p>
+    <h3>Pourquoi cinq valeurs, puis deux nombres ?</h3>
+    <p>Avec cinq MAE fictives [18, 20, 22, 20, 20], la moyenne vaut 20 et l’écart-type
+      avec <code>ddof=0</code> vaut environ 1,265. On affiche <strong>20 ± 1,265 points</strong>.</p>
+    <ul>
+      <li><strong>Moyenne :</strong> niveau moyen de performance entre les plis.</li>
+      <li><strong>Écart-type :</strong> dispersion de ces cinq scores autour de leur moyenne.</li>
+    </ul>
+    <p>Ce ± ne borne ni l’erreur de chaque client ni les scores des prochains jeux de données.
+      Ce n’est pas un intervalle de confiance. Les entraînements des plis se recoupent :
+      les cinq scores ne sont pas cinq expériences totalement indépendantes.</p>
+    <p>NumPy utilise <code>ddof=0</code> par défaut dans ce contexte ; Pandas utilise généralement
+      <code>ddof=1</code>. Dans nos tableaux, <code>.std(ddof=0)</code> conserve le même calcul.
+      La moyenne des métriques par pli n’est pas forcément la métrique calculée sur toutes les prédictions regroupées.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> un modèle a MAE 40 ± 0,2 et un autre 25 ± 2.
+      Le plus stable est-il forcément le meilleur ?
+      <details><summary>Voir la réponse</summary><p>Non. Le premier est plus régulier mais se trompe davantage en moyenne.
+        Il faut regarder niveau et dispersion, pas seulement l’écart-type.</p></details></div>
+    <form class="quiz" id="quiz7"><h3>Quiz du chapitre 7</h3>
+      <fieldset><legend>1. cross_validate entraîne-t-il des copies ?</legend>
+        <label><input type="radio" name="q7a" data-correct="true">Oui, une copie par pli.</label>
+        <label><input type="radio" name="q7a">Non, il exige que le pipeline soit déjà entraîné sur tout le train.</label></fieldset>
+      <fieldset><legend>2. Le prétraitement d’une copie doit être appris sur…</legend>
+        <label><input type="radio" name="q7b">Les cinq plis avant leur séparation.</label>
+        <label><input type="radio" name="q7b" data-correct="true">Les quatre plis d’entraînement de cette copie.</label></fieldset>
+      <fieldset><legend>3. MAE = 20 ± 1,265 signifie-t-il que chaque erreur client est dans cet intervalle ?</legend>
+        <label><input type="radio" name="q7c">Oui.</label>
+        <label><input type="radio" name="q7c" data-correct="true">Non, la dispersion concerne les cinq MAE.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>La CV entraîne et évalue les copies automatiquement.</li>
+        <li>Le pli de validation ne doit influencer aucune statistique apprise.</li>
+        <li>Ne pas confondre variation des métriques et variation des erreurs individuelles.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch6">← fit et clone</a><a href="#ch8">Lire les scores →</a></div>
+  </article>
+
+  <article id="ch8">
+    <h2>8. Les métriques : chaque nombre répond à une question</h2>
+    <p class="goal"><strong>À la fin :</strong> comprendre pourquoi on mesure ainsi les erreurs, calculer
+      MAE, MSE, RMSE, R², précision, rappel et F1, puis distinguer classement, seuil et calibration.
+      Les noms usuels sont <strong>F1, MAE, MSE, RMSE et R²</strong> : « RMS2 » n’est pas une métrique distincte de notre cours.</p>
+    <p>Lis ce chapitre en trois séances : <a href="#metriques-regression">erreurs numériques</a>,
+      <a href="#metriques-classification">décisions de classification</a>, puis
+      <a href="#metriques-auc">probabilités, seuil et AUC</a>.
+      Le scoring sera une application des concepts, pas leur unique explication.</p>
+
+    <h3>Avant les formules : moyenne, carré et racine</h3>
+    <p>La <strong>moyenne</strong> de trois nombres est leur somme divisée par 3.
+      La <strong>valeur absolue</strong> enlève le signe : |−4| = 4.
+      Le <strong>carré</strong> multiplie un nombre par lui-même : (−4)² = 16.
+      La <strong>racine carrée</strong> effectue l’opération inverse sur un nombre positif : √16 = 4.</p>
+    <p>Dans les formules, <code>n</code> désigne le nombre d’exemples,
+      <code>yᵢ</code> la vraie valeur du dossier i et <code>ŷᵢ</code> (« y chapeau ») la valeur prédite.
+      Le symbole <code>Σ</code> veut simplement dire « additionner pour tous les dossiers ».</p>
+    <p>Une <strong>métrique</strong> résume une propriété des prédictions.
+      Une <strong>fonction de perte</strong> mesure l’erreur pour guider l’apprentissage.
+      Le même calcul, par exemple MSE, peut servir aux deux, mais pas sur les mêmes données :
+      la perte d’entraînement n’est pas une mesure de généralisation.</p>
+
+    <h3 id="metriques-regression">8A. Régression : mesurer des erreurs numériques</h3>
+    <p>Imaginons trois livraisons. Nous prédisons leurs durées en minutes, sans aucun lien avec le crédit :</p>
+    <table><thead><tr><th>Livraison</th><th>Durée réelle y</th><th>Durée prédite ŷ</th><th>Erreur ŷ − y</th><th>|Erreur|</th><th>Erreur²</th></tr></thead>
+      <tbody><tr><td>A</td><td>10</td><td>12</td><td>+2</td><td>2</td><td>4</td></tr>
+        <tr><td>B</td><td>20</td><td>18</td><td>−2</td><td>2</td><td>4</td></tr>
+        <tr><td>C</td><td>30</td><td>34</td><td>+4</td><td>4</td><td>16</td></tr></tbody></table>
+    <p>Le signe dépend de la convention : le tableau utilise prédit − réel, alors que notre graphique de
+      <strong>résidus</strong> utilise réel − prédit. MAE et MSE ne changent pas avec ce choix,
+      car elles enlèvent le signe ou mettent au carré. Une moyenne signée seule peut masquer les erreurs :
+      +10 et −10 donnent zéro, bien que les deux prédictions soient fausses.</p>
+
+    <h3>MAE : de combien me trompé-je, en moyenne ?</h3>
+    <p><strong>Mean Absolute Error</strong>, ou erreur absolue moyenne :</p>
+    <pre><code>MAE = (|erreur 1| + ... + |erreur n|) / n
+    = (2 + 2 + 4) / 3
+    = 2,667 minutes</code></pre>
+    <p>Elle est dans la même unité que la cible, facile à expliquer.
+      Elle n’indique ni le sens de l’erreur, ni son maximum, ni la garantie que chaque livraison aura
+      moins de 2,667 minutes d’erreur. Chaque minute d’erreur supplémentaire apporte la même augmentation
+      à la somme des erreurs absolues.</p>
+
+    <h3>MSE : donner davantage de poids aux grosses erreurs</h3>
+    <p><strong>Mean Squared Error</strong>, ou erreur quadratique moyenne :</p>
+    <pre><code>MSE = (erreur 1² + ... + erreur n²) / n
+    = (4 + 4 + 16) / 3
+    = 8 minutes²</code></pre>
+    <p>Une erreur de 10 contribue 100, tandis qu’une erreur de 2 contribue 4 :
+      elle pèse 25 fois plus, alors qu’elle n’est que 5 fois plus grande.
+      Cela peut être souhaitable quand les gros écarts sont particulièrement coûteux.
+      Cela rend aussi MSE sensible aux valeurs extrêmes et aux erreurs de données.
+      Son unité au carré est moins intuitive. La mise au carré possède des propriétés mathématiques utiles
+      pour de nombreux algorithmes d’apprentissage, mais ce n’est pas une raison universelle de la préférer.</p>
+
+    <h3>RMSE : revenir à une unité compréhensible</h3>
+    <p><strong>Root Mean Squared Error</strong> est la racine de MSE :</p>
+    <pre><code>RMSE = √MSE = √8 ≈ 2,828 minutes</code></pre>
+    <p>L’unité redevient la minute. RMSE garde la sensibilité de MSE aux grosses erreurs.
+      Ce n’est <strong>pas</strong> l’erreur maximale, ni l’écart-type des erreurs en général.
+      Avec les mêmes exemples et poids, RMSE est au moins aussi grande que MAE ; elles sont égales
+      lorsque toutes les erreurs absolues ont la même taille.</p>
+    <p>Sur un seul jeu de données, minimiser MSE et RMSE donne le même classement, car la racine est croissante.
+      La moyenne des RMSE de plusieurs plis n’est pas forcément la racine de la moyenne des MSE.</p>
+
+    <h3>Deux métriques peuvent préférer deux modèles différents</h3>
+    <table><thead><tr><th>Modèle</th><th>Erreurs absolues de quatre livraisons</th><th>MAE</th><th>RMSE</th></tr></thead>
+      <tbody><tr><td>A</td><td>5, 5, 5, 5</td><td>5</td><td>5</td></tr>
+        <tr><td>B</td><td>0, 0, 0, 16</td><td>4</td><td>8</td></tr></tbody></table>
+    <p>MAE préfère B : erreur totale plus faible. RMSE préfère A : pas de très gros écart.
+      Il n’existe pas de réponse « meilleure métrique » sans préciser le besoin.
+      Si un gros retard est très pénalisant, A peut être plus utile malgré sa MAE supérieure.</p>
+
+    <h3>R² : comparé à quoi le modèle est-il bon ?</h3>
+    <p>Une erreur de 10 minutes n’a pas le même sens si toutes les durées sont proches de 20 minutes
+      ou si elles varient de 5 à 300. R² fournit une comparaison avec une référence simple :
+      prédire la <strong>moyenne réelle du jeu évalué</strong> pour tous ses exemples.</p>
+    <p>Exemple indépendant : vraies valeurs [100, 200, 300]. Leur moyenne est 200.
+      Le modèle prédit [120, 180, 310].</p>
+    <pre><code>Erreur quadratique totale du modèle :
+(120 − 100)² + (180 − 200)² + (310 − 300)² = 900
+
+Erreur quadratique totale de la référence « toujours 200 » :
+(100 − 200)² + (200 − 200)² + (300 − 200)² = 20 000
+
+R² = 1 − 900 / 20 000 = 0,955</code></pre>
+    <p>Le modèle réduit de 95,5 % l’erreur quadratique totale par rapport à cette référence.
+      On parle couramment de part de variabilité expliquée, mais ce n’est ni une preuve causale
+      ni un taux de bonnes prédictions.</p>
+    <ul>
+      <li><strong>R² = 1 :</strong> prédictions parfaites pour ces valeurs.</li>
+      <li><strong>R² = 0 :</strong> même erreur quadratique que la référence moyenne.</li>
+      <li><strong>R² &lt; 0 :</strong> pire que cette référence. Prédire toujours 300 dans cet exemple
+        donne 50 000 d’erreur totale, donc R² = 1 − 50000/20000 = −1,5.</li>
+    </ul>
+    <p class="warning">Si toutes les vraies valeurs sont identiques, le dénominateur de R² est nul :
+      la formule n’est pas définie. Scikit-Learn applique par défaut une convention finie dans ce cas
+      (1 pour prédiction parfaite, 0 sinon) ; il faut savoir que c’est une convention.
+      Avec trop peu d’exemples, R² n’est pas une mesure exploitable.</p>
+    <p>R² utilise la moyenne du jeu évalué pour sa définition mathématique ;
+      un <code>DummyRegressor</code> entraîné utilise, lui, une constante apprise sur le train.
+      Ce ne sont donc pas nécessairement exactement les mêmes références sur le test.</p>
+    <p>MAE et RMSE sont à minimiser, R² à maximiser. À cible fixe, R² et erreur quadratique sont liés ;
+      leurs moyennes sur plusieurs plis peuvent toutefois classer des modèles différemment.
+      La MAE peut évoluer différemment des erreurs quadratiques.</p>
+    <p>Les scorers <code>neg_mean_absolute_error</code> et <code>neg_root_mean_squared_error</code>
+      renvoient des erreurs négatives pour suivre la convention « plus grand = mieux ».
+      On inverse leur signe pour présenter des erreurs positives.</p>
+    <div class="exercise"><strong>Exercice de calcul :</strong> erreurs de livraison +3 et −3 minutes.
+      Calcule erreur signée moyenne, MAE, MSE et RMSE.
+      <details><summary>Voir la réponse</summary><p>Erreur signée moyenne = 0 ; MAE = 3 minutes ;
+        MSE = 9 minutes² ; RMSE = 3 minutes. La moyenne signée seule cache les deux erreurs.</p></details></div>
+
+    <h3 id="metriques-classification">8B. Classification : les quatre types de résultats</h3>
+    <p>Un filtre doit détecter des spams. On appelle <strong>positive</strong> la classe « spam »,
+      parce que c’est celle que l’on veut détecter. La classe négative est « message normal ».
+      Ces mots ne portent aucun jugement moral : un résultat positif peut être une maladie, une fraude ou un refus.</p>
+    <table><thead><tr><th>Réel / Prédit</th><th>Spam prédit</th><th>Normal prédit</th></tr></thead><tbody>
+      <tr><th>Spam réel</th><td>Vrai positif (TP) : détecté</td><td>Faux négatif (FN) : manqué</td></tr>
+      <tr><th>Normal réel</th><td>Faux positif (FP) : fausse alerte</td><td>Vrai négatif (TN) : correctement laissé</td></tr>
+    </tbody></table>
+    <p>La <strong>matrice de confusion</strong> compte ces quatre cas.
+      Toujours vérifier les étiquettes et l’orientation : changer l’ordre des classes déplace les cases.
+      TP/FP/FN/TN sont définis par rapport à la classe positive choisie.</p>
+    <p>Sur 100 messages, il y a 20 vrais spams. Le filtre en détecte 15 et en manque 5 ;
+      il bloque aussi 10 messages normaux et laisse les 70 autres. Donc TP = 15, FN = 5, FP = 10, TN = 70.</p>
+
+    <h3>Précision : puis-je faire confiance à une alerte ?</h3>
+    <pre><code>Précision = TP / (TP + FP)
+          = 15 / (15 + 10) = 0,60 = 60 %</code></pre>
+    <p>Parmi les messages annoncés « spam », 60 % sont réellement des spams.
+      Le dénominateur contient les <strong>positifs prédits</strong>.
+      Il ne s’agit pas de l’accuracy globale. Une faible précision signifie beaucoup de fausses alertes
+      relativement aux alertes correctes.</p>
+
+    <h3>Rappel : ai-je retrouvé les cas que je cherchais ?</h3>
+    <pre><code>Rappel = TP / (TP + FN)
+       = 15 / (15 + 5) = 0,75 = 75 %</code></pre>
+    <p>Parmi les vrais spams, 75 % sont détectés. Le dénominateur contient les <strong>positifs réels</strong>.
+      Un rappel faible signifie beaucoup de cas manqués. Précision et rappel posent donc deux questions différentes.</p>
+    <p>Un filtre déclarant tout « spam » a un rappel de 100 %, mais une précision de 20 % ici.
+      Un filtre déclarant seulement un spam évident peut avoir une précision de 100 % et un rappel très faible.
+      Optimiser une seule de ces métriques sans garde-fou peut créer une solution inutilisable.</p>
+
+    <h3>F1 : pourquoi une moyenne harmonique ?</h3>
+    <p>Le <strong>F1-score</strong> combine précision P et rappel R :
+      <code>F1 = 2 × P × R / (P + R)</code>. Ce n’est pas leur moyenne arithmétique.</p>
+    <pre><code>Pour le filtre : F1 = 2 × 0,60 × 0,75 / (0,60 + 0,75)
+                   = 0,90 / 1,35 ≈ 0,667
+
+Forme équivalente avec les comptes :
+F1 = 2TP / (2TP + FP + FN) = 30 / 45 ≈ 0,667</code></pre>
+    <p>Pourquoi cette moyenne ? Si précision = 1 et rappel = 0,1,
+      la moyenne ordinaire est 0,55, mais F1 ≈ 0,182.
+      F1 est davantage limité par la plus faible des deux composantes.
+      Il atteint 1 seulement si précision et rappel valent toutes deux 1, et vaut 0 si l’une est nulle
+      dans les cas définis par la convention utilisée.</p>
+    <p>F1 n’est ni un pourcentage global de bonnes décisions ni un coût financier.
+      Il ignore les vrais négatifs et ne garantit pas que précision et rappel sont chacun satisfaisants.
+      Il faut toujours regarder ses composantes. <strong>Fβ</strong> permet un compromis différent :
+      F2 donne davantage de poids au rappel, F0,5 davantage à la précision.
+      Ce choix dépend du besoin ; ce n’est pas une raison de multiplier les métriques sans décision métier.</p>
+    <details><summary>Quand il y a plus de deux classes</summary><p>On peut calculer précision, rappel et F1 pour
+      chaque classe contre toutes les autres. Une moyenne <strong>macro</strong> donne le même poids à chaque classe ;
+      une moyenne <strong>weighted</strong> les pondère par leurs effectifs ; une moyenne <strong>micro</strong>
+      regroupe les comptes avant de calculer. Ces agrégations peuvent masquer des classes mal détectées.
+      Notre notebook cible explicitement les refus : il ne fait pas une moyenne de F1 des deux classes.</p></details>
+
+    <h3>Accuracy et déséquilibre</h3>
+    <p><code>Accuracy = (TP + TN) / total</code> = (15 + 70)/100 = 85 % ici.
+      Si seulement 1 % des messages sont des spams, prédire toujours « normal » atteint 99 % d’accuracy
+      tout en détectant zéro spam. Le taux de bonnes classes global ne suffit donc pas.</p>
+    <p>La <strong>spécificité</strong> mesure les négatifs correctement reconnus :
+      <code>TN/(TN+FP)</code>. La <strong>balanced accuracy</strong> est la moyenne des rappels par classe
+      (en binaire : moyenne du rappel positif et de la spécificité). Elle peut compléter le diagnostic
+      de déséquilibre, sans remplacer les métriques métier.</p>
+    <p class="warning">Lorsque le dénominateur est nul, le calcul de certaines métriques est indéfini.
+      <code>zero_division=0</code> fixe une convention informatique ; il ne rend pas le modèle correct.
+      Par exemple, aucun positif prédit signifie que la précision n’a pas de dénominateur utilisable.</p>
+    <div class="exercise"><strong>Exercice indépendant du crédit :</strong> TP = 8, FP = 2, FN = 12, TN = 78.
+      Calcule précision, rappel, F1 et accuracy.
+      <details><summary>Voir la réponse</summary><p>Précision = 8/10 = 0,8 ; rappel = 8/20 = 0,4 ;
+        F1 = 2×0,8×0,4/(0,8+0,4) ≈ 0,533 ; accuracy = 86/100 = 0,86.
+        Une accuracy de 86 % masque ici le fait que 60 % des positifs sont manqués.</p></details></div>
+
+    <h3 id="metriques-auc">8C. Score, probabilité et seuil : trois objets distincts</h3>
+    <p>Un <strong>score</strong> est un nombre qui ordonne les dossiers. Une <strong>probabilité estimée</strong>
+      est un score entre 0 et 1, censé représenter une incertitude sur une classe.
+      Une <strong>décision</strong> est la classe choisie, souvent en comparant la probabilité à un seuil.</p>
+    <p>Sur un score de spam, abaisser le seuil augmente ou conserve le nombre d’alertes.
+      Le rappel augmente ou reste constant, mais on peut créer davantage de faux positifs.
+      La précision n’est pas nécessairement monotone sur chaque échantillon.
+      Le seuil 0,5 n’est pas une loi métier universelle : choisir un autre seuil demande des données de validation
+      et une réflexion sur les coûts, avant l’examen final.</p>
+    <p>Une probabilité estimée de 0,8 ne garantit pas que ce dossier précis sera positif.
+      <strong>Calibration</strong> signifie qu’un groupe comparable de dossiers annoncés à environ 0,8
+      comporte environ 80 % de vrais positifs, si cette relation se vérifie sur des données représentatives.
+      Un modèle peut bien classer les dossiers tout en surestimant systématiquement ses probabilités.</p>
+
+    <h3>ROC : parcourir plusieurs seuils</h3>
+    <p>Pour la classe positive choisie, l’axe vertical est le <strong>taux de vrais positifs</strong>
+      (TPR, égal au rappel). L’axe horizontal est le <strong>taux de faux positifs</strong>
+      (FPR = FP/(FP+TN), soit 1 − spécificité). Chaque seuil donne un point.
+      Le coin supérieur gauche, rappel élevé et peu de fausses alertes, est souhaitable.</p>
+    <p>Une courbe ROC n’est pas une courbe d’apprentissage.
+      L’<strong>AUC</strong> est l’aire sous cette courbe :
+      elle résume la discrimination sur l’ensemble des seuils, pas la décision à un seuil particulier.</p>
+
+    <h3>AUC pas à pas, avec seulement quatre dossiers</h3>
+    <p>Deux vrais positifs ont des scores 0,9 et 0,6. Deux vrais négatifs ont des scores 0,8 et 0,2.
+      Comparons chacune des quatre paires positif/négatif :</p>
+    <table><thead><tr><th>Paire</th><th>Le positif a-t-il le score le plus élevé ?</th></tr></thead><tbody>
+      <tr><td>0,9 contre 0,8</td><td>Oui.</td></tr><tr><td>0,9 contre 0,2</td><td>Oui.</td></tr>
+      <tr><td>0,6 contre 0,8</td><td>Non.</td></tr><tr><td>0,6 contre 0,2</td><td>Oui.</td></tr>
+    </tbody></table>
+    <p>Trois classements corrects sur quatre donnent <strong>AUC = 0,75</strong>.
+      Une égalité compte pour une moitié. AUC = 1 est un classement parfait ; 0,5 correspond au niveau
+      attendu d’un classement aléatoire ; une valeur inférieure à 0,5 peut signaler un classement inversé.</p>
+    <p>Avec un seuil de 0,5, cet exemple donne deux positifs détectés et un faux positif.
+      Avec un seuil de 0,85, il donne un positif détecté et aucun faux positif.
+      <strong>Les décisions changent, mais l’AUC du classement reste 0,75.</strong></p>
+    <p>La courbe <strong>précision-rappel</strong> est également utile lorsque les positifs sont rares :
+      elle rend plus visible la fiabilité des alertes. L’AUC ROC peut être élevée alors que la précision
+      au seuil utilisé reste faible. Les résumés de la courbe précision-rappel, comme l’Average Precision,
+      ne sont pas la ROC-AUC et dépendent notamment de la fréquence de la classe positive.</p>
+
+    <h3>Comment choisir une métrique ?</h3>
+    <table><thead><tr><th>Question prioritaire</th><th>Métrique ou analyse utile</th></tr></thead><tbody>
+      <tr><td>Combien d’unités d’erreur en moyenne ?</td><td>MAE.</td></tr>
+      <tr><td>Les gros écarts doivent-ils peser davantage ?</td><td>MSE/RMSE, avec analyse des valeurs extrêmes.</td></tr>
+      <tr><td>Est-ce mieux qu’une référence constante ?</td><td>R² et comparaison à un modèle naïf.</td></tr>
+      <tr><td>Manquer un positif est-il très problématique ?</td><td>Rappel, en surveillant les faux positifs et la précision.</td></tr>
+      <tr><td>Les fausses alertes sont-elles très coûteuses ?</td><td>Précision, sans oublier les cas manqués.</td></tr>
+      <tr><td>Veut-on résumer précision et rappel ?</td><td>F1/Fβ, en montrant les deux composantes.</td></tr>
+      <tr><td>Veut-on classer avant de fixer un seuil ?</td><td>ROC-AUC et éventuellement courbe précision-rappel.</td></tr>
+      <tr><td>Les probabilités doivent-elles être fiables ?</td><td>Analyse de calibration ; AUC seule insuffisante.</td></tr>
+    </tbody></table>
+    <p>La métrique principale est choisie selon l’usage, pas uniquement celle qui produit le plus joli nombre.
+      Ne pas additionner des métriques aux échelles différentes. Toujours préciser la classe ciblée,
+      le jeu évalué et la méthode d’agrégation.</p>
+
+    <h3>8D. Application aux résultats de notre notebook</h3>
+    <p><code>predict</code> fournit une classe. <code>predict_proba</code> fournit des probabilités estimées
+      par classe, dont l’ordre est indiqué par <code>classes_</code>.
+      La <strong>ROC-AUC</strong> évalue le classement : si un accord et un refus sont pris au hasard,
+      quelle est la probabilité que l’accord ait un score d’accord supérieur, avec demi-crédit aux égalités ?
+      0,5 correspond à un classement aléatoire ; 1 à un classement parfait.</p>
+    <p>Une AUC de 0,898 n’est pas une accuracy de 89,8 %. Elle ne garantit pas que les probabilités soient
+      <strong>calibrées</strong>, c’est-à-dire que, parmi les dossiers annoncés à 80 %, environ 80 % soient réellement des accords.
+      Elle ne choisit pas non plus le seuil métier.</p>
+    <h3>Lire notre matrice finale</h3>
+    <table><thead><tr><th>Réel / Prédit</th><th>Refus (0)</th><th>Accord (1)</th></tr></thead>
+      <tbody><tr><th>Refus historique (0)</th><td>130 : détectés</td><td>20 : refus prédits comme accords</td></tr>
+        <tr><th>Accord historique (1)</th><td>23 : accords prédits comme refus</td><td>67 : accords détectés</td></tr></tbody></table>
+    <p>Les lignes sont les réponses historiques ; les colonnes sont les prédictions.
+      Pour mesurer les refus, la classe « positive » du calcul est <strong>0</strong>,
+      grâce à <code>pos_label=0</code>. « Positive » ne signifie pas « accord » ou « favorable » :
+      c’est simplement la classe ciblée par la métrique.</p>
+    <ul>
+      <li><strong>Rappel des refus :</strong> parmi les refus réels, combien sont détectés ?
+        130 / (130 + 20) = <strong>86,7 %</strong>.</li>
+      <li><strong>Précision des refus :</strong> parmi les refus prédits, combien sont de vrais refus historiques ?
+        130 / (130 + 23) ≈ <strong>85,0 %</strong>.</li>
+      <li><strong>F1 des refus :</strong> moyenne harmonique de précision et rappel,
+        <code>2PR/(P+R)</code>, ici ≈ <strong>0,858</strong>.</li>
+      <li><strong>Accuracy :</strong> fraction globale de bonnes classes : (130 + 67)/240 ≈ 82,1 %.
+        Elle peut masquer les erreurs sur une classe minoritaire.</li>
+    </ul>
+    <p><code>zero_division=0</code> définit un résultat nul lorsque certains dénominateurs sont nuls.
+      Il faut commenter ce cas plutôt que le considérer comme une réussite.
+      Les métriques CV sont des moyennes par pli ; les valeurs ci-dessus proviennent d’une seule matrice test.</p>
+    <p>La <strong>courbe ROC</strong> trace les compromis entre taux d’accords détectés et taux de refus prédits
+      comme accords lorsque le seuil varie. La tracer n’autorise pas à régler ce seuil sur le test.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> pourquoi le rappel des refus ne vaut-il pas 130/153 ?
+      <details><summary>Voir la réponse</summary><p>153 est le nombre de refus prédits : c’est le dénominateur de la précision.
+        Le rappel utilise les 150 refus historiques.</p></details></div>
+    <form class="quiz" id="quiz8"><h3>Quiz du chapitre 8</h3>
+      <fieldset><legend>1. Quelle métrique pénalise davantage les grosses erreurs de score ?</legend>
+        <label><input type="radio" name="q8a" data-correct="true">RMSE.</label>
+        <label><input type="radio" name="q8a">MAE.</label></fieldset>
+      <fieldset><legend>2. Pour le rappel des refus, quel pos_label utilisons-nous ?</legend>
+        <label><input type="radio" name="q8b">1, parce que « positif » doit signifier accord.</label>
+        <label><input type="radio" name="q8b" data-correct="true">0, parce que nous ciblons les refus.</label></fieldset>
+      <fieldset><legend>3. ROC-AUC = 0,898 signifie-t-il 89,8 % de bonnes décisions ?</legend>
+        <label><input type="radio" name="q8c">Oui.</label>
+        <label><input type="radio" name="q8c" data-correct="true">Non, c’est une métrique de classement.</label></fieldset>
+      <fieldset><legend>4. Si les erreurs sont mesurées en minutes, quelle est l’unité de MSE ?</legend>
+        <label><input type="radio" name="q8d">Des pourcentages.</label>
+        <label><input type="radio" name="q8d" data-correct="true">Des minutes au carré ; RMSE revient aux minutes.</label></fieldset>
+      <fieldset><legend>5. Un R² négatif est-il forcément un bug ?</legend>
+        <label><input type="radio" name="q8e">Oui, R² est obligatoirement entre 0 et 1.</label>
+        <label><input type="radio" name="q8e" data-correct="true">Non, le modèle peut être pire que la référence moyenne.</label></fieldset>
+      <fieldset><legend>6. Avec précision = 1 et rappel = 0,1, F1 vaut environ…</legend>
+        <label><input type="radio" name="q8f" data-correct="true">0,182 : la composante faible limite fortement le score.</label>
+        <label><input type="radio" name="q8f">0,55 : c’est la moyenne ordinaire.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>La mise au carré augmente le poids des gros écarts.</li>
+        <li>La classe positive est celle que l’on mesure, ici refus = 0.</li>
+        <li>Pour la fraction de décisions correctes, calculer l’accuracy, puis examiner les erreurs par classe.</li>
+        <li>MSE met les erreurs au carré ; la racine de RMSE restaure l’unité de la cible.</li>
+        <li>R² = 1 − erreur du modèle / erreur de référence : si le premier terme d’erreur est plus grand, R² devient négatif.</li>
+        <li>F1 = 2×1×0,1/(1+0,1) ≈ 0,182. La moyenne harmonique n’est pas la moyenne arithmétique.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch7">← Moyenne et dispersion</a><a href="#ch9">Optuna →</a></div>
+  </article>
+
+  <article id="ch9">
+    <h2>9. Optuna : rechercher des réglages sans utiliser le test</h2>
+    <p class="goal"><strong>À la fin :</strong> distinguer objective, trial, study, sampler et courbe de convergence.</p>
+    <p>Tu as d’abord évalué les paramètres par défaut. Optuna propose maintenant des combinaisons
+      d’hyperparamètres et observe leurs performances sur la validation interne.</p>
+    <table><thead><tr><th>Mot</th><th>Explication</th></tr></thead><tbody>
+      <tr><td>Trial</td><td>Un essai : une combinaison évaluée.</td></tr>
+      <tr><td>Objective</td><td>La fonction qui entraîne/évalue et renvoie le nombre à optimiser.</td></tr>
+      <tr><td>Study</td><td>L’ensemble des essais pour cet objectif.</td></tr>
+      <tr><td>Sampler TPE</td><td>La stratégie qui propose les réglages à partir des résultats précédents.</td></tr>
+    </tbody></table>
+    <p>TPE commence par explorer puis oriente la recherche vers les régions prometteuses.
+      Il ne teste pas toutes les combinaisons et ne garantit pas l’optimum global.
+      L’expression « optimisation bayésienne » du brief désigne ici une recherche adaptative, pas une preuve d’optimalité.</p>
+    <pre><code>def objectif(trial):
+    profondeur = trial.suggest_int("max_depth", 1, 4)
+    taux = trial.suggest_float("learning_rate", 0.01, 0.2, log=True)
+    essai = clone(pipeline_gb_regression).set_params(
+        modele__max_depth=profondeur,
+        modele__learning_rate=taux,
+    )
+    scores = cross_validate(
+        essai, X_train, y_reg_train,
+        cv=plis, scoring="r2", error_score="raise",
+    )
+    return float(scores["test_score"].mean())</code></pre>
+    <p>Cet extrait illustre deux réglages ; ton notebook recherche aussi le nombre d’arbres et la taille
+      minimale des feuilles. <code>suggest_int</code> propose un entier dans les bornes ;
+      <code>suggest_float(..., log=True)</code> explore une échelle logarithmique, utile pour les taux d’apprentissage.
+      <code>float</code> transforme la moyenne en nombre Python standard.</p>
+    <p>Chaque essai clone la recette, la règle, effectue cinq entraînements et renvoie une moyenne.
+      Pour la classification, le mécanisme est le même avec <code>y_clf_train</code> et <code>scoring="roc_auc"</code>.
+      On optimise R² ou ROC-AUC, tout en surveillant les métriques complémentaires.</p>
+    <pre><code>etude = optuna.create_study(
+    direction="maximize",
+    sampler=optuna.samplers.TPESampler(seed=42),
+)
+etude.optimize(objectif, n_trials=20)
+print(etude.best_params)
+print(etude.best_value)</code></pre>
+    <p><code>best_params</code> donne les meilleurs réglages trouvés et <code>best_value</code> leur score objectif.
+      <code>trial.set_user_attr(...)</code> peut conserver l’écart-type ou des notes supplémentaires.
+      La réévaluation du meilleur essai avec plusieurs scorers donne le tableau avant/après :
+      les autres métriques sont calculées sur les mêmes prédictions sans un entraînement distinct par métrique.</p>
+    <h3>Budget et convergence</h3>
+    <p>Quatre études × 20 essais × 5 plis = <strong>400 entraînements</strong>, auxquels s’ajoutent
+      les références et réévaluations. Rappeler <code>optimize</code> sur la même étude ajoute des essais ;
+      recréer une étude en mémoire repart de zéro. Conserver uniquement les sorties du notebook ne sauvegarde
+      pas automatiquement l’objet Study pour reprendre la recherche.</p>
+    <p><code>plot_optimization_history</code> lit les essais existants, sans entraîner :
+      les points sont les scores des essais ; la ligne suit le meilleur score rencontré.
+      En maximisation, cette ligne ne descend pas. Un plateau n’est pas une preuve que l’on ne peut plus améliorer.</p>
+    <p class="warning">Multiplier les essais peut sélectionner une recette chanceuse sur ces plis.
+      Le meilleur score CV devient potentiellement optimiste. Garder le test intact et ne pas additionner
+      directement R², MAE et RMSE : ils ont des unités, échelles et directions différentes.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> essais R² = 0,61 ; 0,65 ; 0,62 ; 0,66.
+      Quelles valeurs suit la ligne du meilleur score ?
+      <details><summary>Voir la réponse</summary><p>0,61 ; 0,65 ; 0,65 ; 0,66. Le troisième essai est moins bon,
+        mais ne remplace pas le meilleur trouvé.</p></details></div>
+    <form class="quiz" id="quiz9"><h3>Quiz du chapitre 9</h3>
+      <fieldset><legend>1. Que retourne notre objectif de régression ?</legend>
+        <label><input type="radio" name="q9a" data-correct="true">Le R² moyen des validations du train.</label>
+        <label><input type="radio" name="q9a">Le R² du test final à chaque essai.</label></fieldset>
+      <fieldset><legend>2. Combien d’entraînements représentent 20 essais à cinq plis ?</legend>
+        <label><input type="radio" name="q9b">20.</label>
+        <label><input type="radio" name="q9b" data-correct="true">100, hors entraînements complémentaires.</label></fieldset>
+      <fieldset><legend>3. Un plateau de convergence prouve-t-il l’optimalité absolue ?</legend>
+        <label><input type="radio" name="q9c">Oui.</label>
+        <label><input type="radio" name="q9c" data-correct="true">Non, les derniers essais n’ont simplement pas amélioré le meilleur score.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>Le test final est interdit dans l’objectif.</li>
+        <li>Un essai évalue cinq copies, donc 20 × 5.</li><li>La recherche peut manquer des régions meilleures.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch8">← Métriques</a><a href="#ch10">Gel et test final →</a></div>
+  </article>
+
+  <article id="ch10">
+    <h2>10. Choisir, figer, entraîner sur tout le train, puis tester</h2>
+    <p class="goal"><strong>À la fin :</strong> raconter l’ordre final et expliquer pourquoi on entraîne encore une fois.</p>
+    <h3>Choisir une recette</h3>
+    <p>Nous comparons les candidats initiaux et optimisés. Une optimisation qui fait moins bien ne doit pas
+      être retenue par principe. <code>max(..., key=...)</code> choisit la plus grande moyenne de la métrique prévue.
+      En cas d’égalité exacte, notre ordre d’insertion départage les candidats ; ce n’est pas un test statistique.</p>
+    <p>Dans les résultats enregistrés, Gradient Boosting optimisé est retenu pour les deux défis :
+      R² CV 0,653 ± 0,044 ; ROC-AUC CV 0,885 ± 0,016.
+      Les valeurs numériques complètes servent à choisir, pas les textes arrondis.</p>
+    <p>Le dictionnaire <code>selection_figee</code> associe chaque défi à sa décision et ses réglages.
+      Un dictionnaire <code>{"nom": valeur}</code> organise des objets par clé ;
+      une boucle <code>for cle, valeur in dictionnaire.items()</code> parcourt ces associations.
+      <code>deepcopy</code> des paramètres en garde une copie indépendante.</p>
+    <h3>Le gel n’est pas un verrou</h3>
+    <p><strong>Figer</strong> signifie s’engager à ne plus choisir la recette selon le test.
+      Les objets Python restent modifiables. Nos gardes comparent <code>get_params()</code> aux paramètres
+      conservés et lèvent une <code>ValueError</code> si les réglages divergent.</p>
+    <h3>Pourquoi le dernier fit ?</h3>
+    <p>Les copies de CV ont appris sur 768 dossiers chacune. Nos recettes finales doivent maintenant apprendre
+      sur les <strong>960 dossiers du train complet</strong>, sans prendre les 240 du test.</p>
+    <pre><code>pipeline_regression_entraine = clone(pipelines_finaux["Régression"])
+pipeline_classification_entraine = clone(pipelines_finaux["Classification"])
+pipeline_regression_entraine.fit(X_train, y_reg_train)
+pipeline_classification_entraine.fit(X_train, y_clf_train)</code></pre>
+    <p><code>check_is_fitted</code> vérifie qu’un objet présente un état appris.
+      Cela ne vérifie pas sa performance ou sa conformité.
+      L’index et l’ordre de X doivent correspondre à ceux de y : sinon le modèle apprend les réponses
+      des mauvais dossiers.</p>
+    <h3>L’examen final</h3>
+    <p>Une fois l’apprentissage terminé, <code>predict(X_test)</code> et <code>predict_proba(X_test)</code>
+      appliquent la recette aux dossiers réservés. Les cibles test sont ensuite utilisées pour mesurer les erreurs.
+      Aucun fit sur le test et aucun changement de seuil selon ses résultats.</p>
+    <table><thead><tr><th>Régression — test</th><th>Classification — test</th></tr></thead><tbody>
+      <tr><td>R² 0,656 ; MAE 28,227 ; RMSE 37,026.</td><td>ROC-AUC 0,898 ; rappel refus 0,867 ; F1 refus 0,858.</td></tr>
+    </tbody></table>
+    <p>Ce sont les résultats enregistrés de notre expérience personnelle, pas des promesses universelles.
+      Il n’y a pas cinq plis du test final : c’est une seule évaluation, sans écart-type entre plis.
+      Un score test meilleur que la CV peut arriver par variation du découpage ; il n’annule pas les limites.</p>
+    <p>Les graphiques réel/prédit et des résidus aident à documenter les erreurs.
+      Une diagonale représente la prédiction parfaite. Avec résidu = réel − prédit, un signe positif signifie
+      sous-estimation. Ces observations ne doivent pas lancer un nouveau tuning utilisant ce même test.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> après le test, tu vois que profondeur 2 pourrait aider.
+      Peux-tu l’essayer puis annoncer le nouveau score comme test final intact ?
+      <details><summary>Voir la réponse</summary><p>Non. Le test aurait guidé une sélection. Une nouvelle expérimentation demanderait
+        une nouvelle validation indépendante ; les 240 dossiers ne seraient plus un test final intact.</p></details></div>
+    <form class="quiz" id="quiz10"><h3>Quiz du chapitre 10</h3>
+      <fieldset><legend>1. « Tout le train » signifie…</legend>
+        <label><input type="radio" name="q10a" data-correct="true">Les 960 dossiers, sans les 240 réservés.</label>
+        <label><input type="radio" name="q10a">Les 1 200 dossiers, puisque la sélection est finie.</label></fieldset>
+      <fieldset><legend>2. Que fait predict sur le test ?</legend>
+        <label><input type="radio" name="q10b">Il réapprend les médianes et les arbres.</label>
+        <label><input type="radio" name="q10b" data-correct="true">Il applique les transformations et arbres déjà appris.</label></fieldset>
+      <fieldset><legend>3. Une fois le test consulté, peut-on l’utiliser pour régler le seuil ?</legend>
+        <label><input type="radio" name="q10c">Oui, il faut maximiser son score.</label>
+        <label><input type="radio" name="q10c" data-correct="true">Non, pas si l’on veut le conserver comme évaluation finale indépendante.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>Le test reste exclu du fit final.</li>
+        <li>Prédire n’est pas apprendre.</li><li>Un seuil métier doit être choisi sur la validation du train avant le test.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch9">← Optuna</a><a href="#ch11">Sauvegarde et tests →</a></div>
+  </article>
+
+  <article id="ch11">
+    <h2>11. Joblib et Pytest : rendre le modèle réutilisable</h2>
+    <p class="goal"><strong>À la fin :</strong> distinguer sauvegarde d’un objet, rechargement, tests logiciels et mesure de performance.</p>
+    <h3>La mémoire disparaît, le fichier reste</h3>
+    <p><strong>Sérialiser</strong> signifie enregistrer un objet Python pour le reconstruire plus tard.
+      Un fichier joblib conserve l’état entraîné ; il n’est pas seulement une liste d’hyperparamètres.</p>
+    <pre><code>joblib.dump(pipeline_entraine, chemin)
+pipeline_recharge = joblib.load(chemin)
+predictions = pipeline_recharge.predict(dossiers_bruts)</code></pre>
+    <p>Le pipeline complet contient les transformations métier, l’imputation, la standardisation, les catégories
+      et les arbres. Sauvegarder seulement l’estimateur exigerait de reconstruire ailleurs le même prétraitement.
+      Les entrées futures doivent respecter les noms de colonnes et leur sens ; les cibles ne sont pas nécessaires.</p>
+    <p>Nos fichiers personnels sont dans <code>models/optimisation_scoring/</code>, avec les noms
+      <code>best_regressor_pipeline.joblib</code> et <code>best_classifier_pipeline.joblib</code>.
+      Ils n’écrasent pas les exports de référence utilisant d’autres variables.</p>
+    <h3>Pourquoi déplacer la fonction métier ?</h3>
+    <p>Le notebook définit une fonction locale que le nouveau processus Python ne connaît pas.
+      Joblib doit pouvoir retrouver cette fonction. Nous réutilisons donc la fonction identique
+      <code>add_business_features</code> du module importable <code>iatos_core.ml.credit_training</code>.
+      Les colonnes produites sont vérifiées identiques avant export.</p>
+    <p>Nous prenons une <code>deepcopy</code> du pipeline entraîné, remplaçons la référence à la fonction,
+      puis vérifions les prédictions identiques avant/après rechargement.
+      Ce n’est pas une nouvelle formule ni un nouveau fit. <code>clone</code> serait incorrect ici,
+      car il effacerait les arbres et les paramètres appris.</p>
+    <p class="warning">Charger un fichier joblib peut exécuter du code : ne charger que des fichiers de confiance.
+      Il faut le package importable et des versions compatibles. <code>pyproject.toml</code> décrit les dépendances ;
+      <code>uv.lock</code> conserve leur résolution. Le format n’est pas une garantie de compatibilité entre toutes les versions.</p>
+    <h3>Les tests répondent à des questions différentes des métriques</h3>
+    <p><strong>Pytest</strong> exécute des vérifications automatiques. Un <code>assert</code> exige une condition ;
+      <code>np.testing.assert_allclose</code> compare des résultats numériques.
+      Un test qui passe ne prouve pas une bonne ROC-AUC ou une absence de biais.</p>
+    <ul>
+      <li>Trois dossiers donnent trois prédictions, de forme <code>(3,)</code>.</li>
+      <li>Le classifieur renvoie des probabilités de forme <code>(3, 2)</code>, comprises entre 0 et 1,
+        avec une somme de 1 par dossier.</li>
+      <li>Catégories inconnues et cas numériques manquants/invalides ne font pas planter les cas testés.</li>
+      <li>Le rechargement dans un processus neuf conserve prédictions et probabilités.</li>
+    </ul>
+    <p><code>subprocess.run</code> lance un autre programme, ici un nouveau Python ou Pytest.
+      <code>sys.executable</code> désigne le Python courant.
+      <code>capture_output=True</code> récupère ses messages ;
+      <code>check=True</code> ou <code>check_returncode()</code> rend un échec explicite.
+      Nous ne masquons pas les erreurs derrière « tout va bien ».</p>
+    <p>Nos cinq tests réussissent. Des entrées artificielles servent à vérifier le contrat logiciel,
+      pas à recalculer un score de généralisation. Les tests couvrent des cas ciblés, pas toute entrée imaginable.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> le modèle se recharge mais l’accuracy est faible.
+      Les tests de sérialisation sont-ils forcément incorrects ?
+      <details><summary>Voir la réponse</summary><p>Non. Ils vérifient le fonctionnement et l’identité du rechargement,
+        pas la qualité du modèle. Un mauvais modèle peut être correctement sérialisé.</p></details></div>
+    <form class="quiz" id="quiz11"><h3>Quiz du chapitre 11</h3>
+      <fieldset><legend>1. Que faut-il sauvegarder pour notre inférence sur les données brutes ?</legend>
+        <label><input type="radio" name="q11a" data-correct="true">Le pipeline complet entraîné.</label>
+        <label><input type="radio" name="q11a">Seulement le tableau des cinq scores CV.</label></fieldset>
+      <fieldset><legend>2. Pourquoi vérifier un nouveau processus Python ?</legend>
+        <label><input type="radio" name="q11b">Pour réentraîner sur le test final.</label>
+        <label><input type="radio" name="q11b" data-correct="true">Pour vérifier que le fichier fonctionne sans la mémoire du notebook.</label></fieldset>
+      <fieldset><legend>3. Un fichier joblib inconnu est-il toujours sûr à charger ?</legend>
+        <label><input type="radio" name="q11c">Oui, puisqu’il ne contient que des nombres.</label>
+        <label><input type="radio" name="q11c" data-correct="true">Non, son chargement peut exécuter du code.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>Le prétraitement appris fait partie du modèle utilisable.</li>
+        <li>Le nouveau processus doit retrouver les fonctions importables et l’état sauvegardé.</li>
+        <li>Joblib utilise des mécanismes de sérialisation exécutables : la confiance dans la source est essentielle.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch10">← Test final</a><a href="#ch12">Documenter et conclure →</a></div>
+  </article>
+
+  <article id="ch12">
+    <h2>12. Documenter les résultats sans leur faire dire trop de choses</h2>
+    <p class="goal"><strong>À la fin :</strong> distinguer résultat, hypothèse, limite, conformité et sauvegarde Git.</p>
+    <h3>Ce qu’un lecteur doit pouvoir comprendre</h3>
+    <p>Le notebook n’est pas seulement une suite de cellules : il doit raconter les décisions.
+      La <a href="fiche_synthese_optimisation_scoring.html">fiche d’une page</a> résume le protocole,
+      les comparaisons, les réglages retenus, les scores finaux, les erreurs et les limites.</p>
+    <ul>
+      <li><strong>Résultat observé :</strong> MAE test 28,227 points dans notre séparation.</li>
+      <li><strong>Hypothèse métier :</strong> montant/durée représente une mensualité simplifiée.</li>
+      <li><strong>Limite :</strong> intérêts, assurance et autres dépenses absents du calcul.</li>
+      <li><strong>Décision méthodologique :</strong> sélectionner les hyperparamètres sur la CV et garder le test réservé.</li>
+    </ul>
+    <p>Écrire « toujours meilleur », « conforme à la réglementation » ou « 89,8 % de décisions correctes »
+      à partir de notre AUC serait dépasser les preuves.
+      Les petites différences entre modèles et les écarts-types ne constituent pas un test de significativité.</p>
+    <h3>Historique n’est pas vérité universelle</h3>
+    <p>La cible de classification est une décision historique, pas un indicateur de défaut de remboursement.
+      Une banque peut avoir refusé un client capable de rembourser ou accepté un client qui ne remboursera pas.
+      Le dataset étant synthétique, il ne prouve pas le comportement d’une population bancaire réelle.</p>
+    <p>Ton expérience utilise des attributs socio-démographiques comme âge, sexe ou nationalité.
+      Il faut questionner leur justification, les contraintes applicables et les biais.
+      Les retirer ne garantit pas l’équité : d’autres colonnes peuvent agir comme <strong>proxys</strong>.
+      Une analyse par groupes, une validation indépendante et des arbitrages métier restent nécessaires.</p>
+    <p>Les erreurs 20 refus historiques prédits comme accords et 23 accords prédits comme refus peuvent
+      avoir des coûts différents. Nous ne pouvons pas chiffrer ce coût sans hypothèses.
+      Seuils, calibration et supervision humaine seraient des sujets d’intégration supplémentaires,
+      pas des conclusions automatiquement fournies par ce notebook.</p>
+    <h3>Reprendre le travail plus tard</h3>
+    <table><thead><tr><th>Objet</th><th>Ce qui est conservé</th></tr></thead><tbody>
+      <tr><td>Noyau Python</td><td>Variables et modèles en mémoire tant qu’il reste actif.</td></tr>
+      <tr><td>Notebook sauvegardé</td><td>Code, textes et sorties enregistrées, pas toute la mémoire.</td></tr>
+      <tr><td>Joblib</td><td>Objet entraîné réutilisable dans un environnement compatible.</td></tr>
+      <tr><td>Commit Git</td><td>Version locale des fichiers sélectionnés.</td></tr>
+      <tr><td>Push Git</td><td>Envoi des commits vers le dépôt distant de la branche choisie.</td></tr>
+    </tbody></table>
+    <p>La branche <code>feat/optimisation-scoring</code> organise ce travail. Un export joblib n’est pas un commit ;
+      un commit n’est pas un push. Sauvegarder le notebook dans l’éditeur est également nécessaire :
+      Git ne récupère pas une modification qui n’a pas été enregistrée sur disque.</p>
+    <p>Après redémarrage du noyau, tu peux recharger un export pour prédire sans refaire Optuna.
+      Pour refaire l’expérience complète, exécuter les cellules dans l’ordre recrée les études :
+      leur réexécution peut être longue. Conserver les versions et documenter la graine facilite la reproduction.</p>
+    <div class="exercise"><strong>Petit exercice :</strong> formule une conclusion prudente en une phrase.
+      <details><summary>Exemple de réponse</summary><p>« Dans cette expérience synthétique et cette séparation,
+        Gradient Boosting optimisé obtient les meilleures moyennes CV, puis une MAE test de 28,227 points,
+        sans démontrer une aptitude à la production ni une conformité réglementaire. »</p></details></div>
+    <form class="quiz" id="quiz12"><h3>Quiz du chapitre 12</h3>
+      <fieldset><legend>1. Notre classification mesure directement…</legend>
+        <label><input type="radio" name="q12a">Les futurs impayés réels.</label>
+        <label><input type="radio" name="q12a" data-correct="true">La reproduction d’une décision historique du dataset.</label></fieldset>
+      <fieldset><legend>2. Retirer les attributs sensibles garantit-il l’équité ?</legend>
+        <label><input type="radio" name="q12b">Oui, aucun biais n’est alors possible.</label>
+        <label><input type="radio" name="q12b" data-correct="true">Non, des proxys et d’autres biais peuvent subsister.</label></fieldset>
+      <fieldset><legend>3. joblib.dump pousse-t-il automatiquement le fichier sur GitHub ?</legend>
+        <label><input type="radio" name="q12c">Oui.</label>
+        <label><input type="radio" name="q12c" data-correct="true">Non, export, commit et push sont des opérations distinctes.</label></fieldset>
+      <button type="submit">Vérifier mes réponses</button><button type="reset">Recommencer</button><output class="quiz-result" aria-live="polite"></output>
+      <details class="quiz-correction"><summary>Correction du quiz</summary><ol><li>La cible est l’accord/refus historique.</li>
+        <li>L’équité exige une analyse, pas seulement une exclusion de colonnes.</li>
+        <li>Joblib écrit localement ; Git sauvegarde des versions et les publie avec un push explicite.</li></ol></details>
+    </form>
+    <div class="chapter-end"><a href="#ch11">← Tests et exports</a><a href="#carte">Voir le parcours complet →</a></div>
+  </article>
+
+  <section id="carte">
+    <h2>La carte complète : raconte le projet sans regarder le code</h2>
+    <pre><code>CSV → diagnostic qualité
+    → séparer X et les deux cibles
+    → réserver 20 % de test final
+    → dans le train : cinq plis stratifiés
+        → pipeline : features + prétraitement + estimateur
+        → comparer deux familles avec les paramètres initiaux
+        → Optuna : nouveaux réglages, mêmes plis, sans le test
+    → sélectionner et figer les deux recettes
+    → fit sur les 960 dossiers du train
+    → predict / predict_proba sur les 240 dossiers réservés
+    → métriques, matrice de confusion, limites
+    → export joblib + tests dans un processus neuf
+    → fiche de synthèse + sauvegarde Git</code></pre>
+    <h3>Exercice de synthèse</h3>
+    <p>Explique à voix haute les réponses suivantes, sans réciter :</p>
+    <ol>
+      <li>Pourquoi les deux cibles sont-elles absentes de X ?</li>
+      <li>Pourquoi le prétraitement doit-il rester dans le pipeline pendant la CV ?</li>
+      <li>Qui entraîne les modèles lorsque tu appelles cross_validate ?</li>
+      <li>Pourquoi refait-on un fit après Optuna ?</li>
+      <li>Pourquoi ne règle-t-on plus le modèle après le test final ?</li>
+      <li>Pourquoi sauvegarder un pipeline complet plutôt que seulement un score ou les hyperparamètres ?</li>
+    </ol>
+    <details><summary>Les six idées attendues</summary><ol>
+      <li>Éviter de fournir une réponse ou un résultat non disponible à l’inférence.</li>
+      <li>Apprendre chaque médiane, moyenne et encodage seulement sur les plis d’entraînement.</li>
+      <li>cross_validate entraîne des copies, puis les évalue.</li>
+      <li>Apprendre la recette figée sur tout le train, pas seulement quatre plis.</li>
+      <li>Sinon le test devient une source de sélection, plus une évaluation indépendante.</li>
+      <li>Pour conserver transformations, paramètres appris et estimateur afin de prédire sans réentraîner.</li>
+    </ol></details>
+  </section>
+
+  <section id="glossaire">
+    <h2>Glossaire express</h2>
+    <dl>
+      <dt><strong>Apprentissage / perte / généralisation</strong></dt><dd>Ajuster une règle / quantifier son erreur / fonctionner sur des exemples non appris. <a href="#ch0">Chapitre 0</a>.</dd>
+      <dt><strong>Bruit / sous-apprentissage / surapprentissage</strong></dt><dd>Variabilité non expliquée par les entrées / règle trop limitée / adaptation excessive aux particularités du train. <a href="#ch0">Chapitre 0</a>.</dd>
+      <dt><strong>DataFrame / Series</strong></dt><dd>Tableau Pandas / colonne ou suite de valeurs indexées. <a href="#ch1">Chapitre 1</a>.</dd>
+      <dt><strong>Feature / cible</strong></dt><dd>Information utilisée pour prédire / réponse à prédire. <a href="#ch2">Chapitre 2</a>.</dd>
+      <dt><strong>Train / validation / test</strong></dt><dd>Apprentissage / comparaison dans le train / examen final. <a href="#ch2">Chapitre 2</a>.</dd>
+      <dt><strong>Fuite de données</strong></dt><dd>Information interdite ou indisponible influençant l’apprentissage ou la sélection. <a href="#ch2">Chapitre 2</a>.</dd>
+      <dt><strong>Imputation / OneHot</strong></dt><dd>Substitution de valeurs manquantes / codage de catégories en colonnes. <a href="#ch4">Chapitre 4</a>.</dd>
+      <dt><strong>Paramètre / hyperparamètre</strong></dt><dd>Valeur apprise / réglage choisi avant le fit. <a href="#ch5">Chapitre 5</a>.</dd>
+      <dt><strong>Pipeline / ColumnTransformer</strong></dt><dd>Chaîne ordonnée / aiguillage vers plusieurs branches de colonnes. <a href="#ch6">Chapitre 6</a>.</dd>
+      <dt><strong>Fit / predict / inférence</strong></dt><dd>Apprendre / prédire / utiliser un modèle appris sur de nouvelles entrées. <a href="#ch6">Chapitre 6</a>.</dd>
+      <dt><strong>Clone / deepcopy</strong></dt><dd>Copie de recette sans apprentissage / copie conservant l’état. <a href="#ch6">Chapitre 6</a>.</dd>
+      <dt><strong>Pli / stratification</strong></dt><dd>Groupe de CV / conservation approximative des proportions de classes. <a href="#ch7">Chapitre 7</a>.</dd>
+      <dt><strong>Moyenne / écart-type</strong></dt><dd>Niveau moyen / dispersion des cinq scores, pas intervalle de confiance. <a href="#ch7">Chapitre 7</a>.</dd>
+      <dt><strong>Résidu / MAE / MSE / RMSE / R²</strong></dt><dd>Écart signé / moyenne des erreurs absolues / moyenne des erreurs au carré / racine de MSE / score relatif à une moyenne constante. <a href="#metriques-regression">Chapitre 8A</a>.</dd>
+      <dt><strong>TP / FP / FN / TN</strong></dt><dd>Vrai positif / faux positif (fausse alerte) / faux négatif (cas manqué) / vrai négatif, pour une classe positive choisie. <a href="#metriques-classification">Chapitre 8B</a>.</dd>
+      <dt><strong>Précision / rappel / F1</strong></dt><dd>Fiabilité des prédictions d’une classe / détection de cette classe / compromis harmonique. <a href="#ch8">Chapitre 8</a>.</dd>
+      <dt><strong>ROC-AUC / calibration</strong></dt><dd>Classement des classes / correspondance des probabilités estimées aux fréquences. <a href="#ch8">Chapitre 8</a>.</dd>
+      <dt><strong>Seuil / TPR / FPR</strong></dt><dd>Limite pour décider / proportion de positifs détectés / proportion de négatifs faussement alertés. <a href="#metriques-auc">Chapitre 8C</a>.</dd>
+      <dt><strong>Trial / study / objective</strong></dt><dd>Essai / ensemble d’essais / fonction d’évaluation Optuna. <a href="#ch9">Chapitre 9</a>.</dd>
+      <dt><strong>Gel</strong></dt><dd>Engagement de ne plus changer la recette à partir du test. <a href="#ch10">Chapitre 10</a>.</dd>
+      <dt><strong>Sérialisation / Pytest</strong></dt><dd>Sauvegarde d’un objet / outil de vérifications logicielles. <a href="#ch11">Chapitre 11</a>.</dd>
+      <dt><strong>Proxy / généralisation</strong></dt><dd>Variable portant indirectement une information / comportement sur des données non apprises. <a href="#ch12">Chapitre 12</a>.</dd>
+    </dl>
+  </section>
+  <footer>
+    <p>Cours lié à <a href="optimisation_scoring.ipynb">ton notebook</a> et à sa
+      <a href="fiche_synthese_optimisation_scoring.html">fiche de synthèse</a>.
+      Les résultats cités sont ceux enregistrés au 22 novembre 2026, pas une mise à jour automatique.
+      Les interfaces et marqueurs de données manquantes peuvent varier selon les versions des bibliothèques.</p>
+    <p><a href="#debut">Revenir au sommaire</a>. Pour imprimer, les corrections repliées doivent être ouvertes
+      si tu souhaites les inclure ; le cours reste consultable entièrement sans répondre aux quiz.</p>
+  </footer>
+</main>
+<script>
+  document.querySelectorAll("form.quiz").forEach((form) => {
+    const result = form.querySelector(".quiz-result");
+    const correction = form.querySelector(".quiz-correction");
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const fields = [...form.querySelectorAll("fieldset")];
+      const choices = fields.map((field) => field.querySelector('input[type="radio"]:checked'));
+      if (choices.some((choice) => !choice)) {
+        fields.forEach((field) => field.classList.remove("correct", "incorrect"));
+        correction.open = false;
+        result.textContent = `Réponds aux ${fields.length} questions avant de vérifier.`;
+        return;
+      }
+      let score = 0;
+      fields.forEach((field, index) => {
+        const correct = choices[index].dataset.correct === "true";
+        score += Number(correct);
+        field.classList.toggle("correct", correct);
+        field.classList.toggle("incorrect", !correct);
+      });
+      result.textContent = `${score}/${fields.length} — ${score === fields.length
+        ? "Bravo ! Explique maintenant les réponses avec tes mots."
+        : "Relis la correction, puis réessaie sans la regarder."}`;
+      correction.open = true;
+    });
+    form.addEventListener("reset", () => {
+      result.textContent = "";
+      correction.open = false;
+      form.querySelectorAll("fieldset").forEach((field) => {
+        field.classList.remove("correct", "incorrect");
+      });
+    });
+  });
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+from pathlib import Path
 
 import joblib
 import numpy as np
@@ -76,3 +77,59 @@ def test_pipeline_unknown_missing_and_fresh_process(tmp_path, classification):
         text=True,
     )
     np.testing.assert_allclose(joblib.load(output_path), expected)
+
+
+@pytest.mark.parametrize("classification", [False, True])
+def test_personal_notebook_export_reload(tmp_path, classification):
+    root = Path(__file__).resolve().parents[1]
+    filename = (
+        "best_classifier_pipeline.joblib"
+        if classification else "best_regressor_pipeline.joblib"
+    )
+    model_path = root / "models" / "optimisation_scoring" / filename
+    assert model_path.is_file(), f"Execute the notebook export cells first: {model_path}"
+    model = joblib.load(model_path)
+    assert model.named_steps["variables_metier"].func is add_business_features
+    data = pd.read_csv(root / "data" / "credit_risk_dataset.csv").drop(
+        columns=["id_dossier", "score_credit", "decision_octroi"]
+    ).iloc[:3].copy()
+    baseline = model.predict(data)
+    assert baseline.shape == (3,)
+    assert np.isfinite(baseline).all()
+    for column in data.select_dtypes(exclude="number").columns:
+        data[column] = "CATEGORIE_JAMAIS_VUE"
+    data.loc[data.index[1], "revenu_mensuel"] = np.nan
+    data.loc[data.index[2], "duree_mois"] = 0
+    expected = model.predict(data)
+    assert expected.shape == (3,)
+    assert np.isfinite(expected).all()
+    if classification:
+        assert set(expected).issubset({0, 1})
+        probabilities = model.predict_proba(data)
+        assert probabilities.shape == (3, 2)
+        assert ((probabilities >= 0) & (probabilities <= 1)).all()
+        np.testing.assert_allclose(probabilities.sum(axis=1), 1)
+    input_path = tmp_path / "input.joblib"
+    result_path = tmp_path / "result.joblib"
+    joblib.dump(data, input_path)
+    subprocess.run(
+        [
+            sys.executable, "-c",
+            "import joblib, sys; "
+            "model = joblib.load(sys.argv[1]); data = joblib.load(sys.argv[2]); "
+            "result = {'predictions': model.predict(data)}; "
+            "result.update({'probabilities': model.predict_proba(data)} "
+            "if sys.argv[4] == 'classification' else {}); "
+            "joblib.dump(result, sys.argv[3])",
+            str(model_path), str(input_path), str(result_path),
+            "classification" if classification else "regression",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=root,
+    )
+    result = joblib.load(result_path)
+    np.testing.assert_allclose(result["predictions"], expected)
+    if classification:
+        np.testing.assert_allclose(result["probabilities"], probabilities)

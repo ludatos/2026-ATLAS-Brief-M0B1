@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche de synthèse — Optimisation du scoring ML</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #202a35; background: #eef1f4; font: 10pt/1.3 Arial, sans-serif; }
+    main { width: 186mm; margin: 16px auto; padding: 8mm; background: white; }
+    h1 { margin: 0 0 3px; font-size: 18pt; }
+    h2 { margin: 10px 0 4px; font-size: 11pt; color: #243f57; }
+    p { margin: 4px 0; }
+    .meta, footer { color: #536170; font-size: 8pt; }
+    table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 8.4pt; }
+    th, td { border-bottom: 1px solid #d5dde5; padding: 4px 5px; text-align: left; white-space: nowrap; }
+    th { background: #edf2f6; }
+    .selected { background: #f0f7f2; font-weight: bold; }
+    .result { padding: 6px 8px; background: #edf2f6; }
+    .parameters { font-size: 8.5pt; }
+    a { color: inherit; }
+    footer { margin-top: 8px; border-top: 1px solid #d5dde5; padding-top: 5px; }
+    section, table, .result { break-inside: avoid; }
+    @media print {
+      body { background: white; }
+      main { width: 186mm; margin: 0; padding: 0; }
+    }
+    @media screen and (max-width: 720px) {
+      main { width: 100%; margin: 0; padding: 16px; }
+      table { font-size: 7.5pt; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Optimisation du scoring de crédit</h1>
+    <p class="meta">Brief 3 · Fiche de synthèse du notebook personnel · Résultats enregistrés au 22 novembre 2026</p>
+  </header>
+
+  <section>
+    <h2>1. Objectif et protocole</h2>
+    <p>Prédire le <strong>score de crédit</strong> (régression) et la <strong>décision d’octroi</strong>
+      (classification : 0 = refus, 1 = accord). Dataset synthétique : <strong>1 200 dossiers, 17 colonnes,
+      aucune valeur manquante</strong> ; 62,3 % de refus et 37,7 % d’accords.</p>
+    <p>Split reproductible : <strong>960 train / 240 test réservé</strong>, graine 42. Cinq plis stratifiés
+      sur la décision, réutilisés pour les deux défis. Variables métier et prétraitement dans chaque pipeline :
+      médiane + standardisation ; « INCONNU » + OneHot avec catégories inconnues ignorées.
+      Quatre études Optuna TPE de 20 essais : R² et ROC-AUC moyens à maximiser, sans utiliser le test.</p>
+    <p>Identifiant et deux cibles exclus des prédicteurs. Deux variables ajoutées :
+      revenu − montant/durée (€/mois, hors intérêts, assurance, autres crédits et dépenses) ;
+      épargne/montant (sans unité). Dénominateurs non positifs remplacés par des valeurs manquantes, sans suppression de lignes.</p>
+  </section>
+
+  <section>
+    <h2>2. Comparaison en validation croisée — moyenne ± écart-type</h2>
+    <table aria-label="Comparaison des modèles de régression">
+      <thead><tr><th>Régression</th><th>R² ↑</th><th>MAE ↓ (points)</th><th>RMSE ↓ (points)</th></tr></thead>
+      <tbody>
+        <tr><td>Random Forest — initial</td><td>0,615 ± 0,053</td><td>31,598 ± 1,611</td><td>39,017 ± 1,547</td></tr>
+        <tr><td>Random Forest — Optuna</td><td>0,624 ± 0,047</td><td>31,071 ± 1,534</td><td>38,579 ± 1,490</td></tr>
+        <tr><td>Gradient Boosting — initial</td><td>0,617 ± 0,048</td><td>31,264 ± 1,444</td><td>38,976 ± 1,729</td></tr>
+        <tr class="selected"><td>Gradient Boosting — Optuna</td><td>0,653 ± 0,044</td><td>29,881 ± 1,543</td><td>37,110 ± 1,897</td></tr>
+      </tbody>
+    </table>
+    <table aria-label="Comparaison des modèles de classification">
+      <thead><tr><th>Classification</th><th>ROC-AUC ↑</th><th>Rappel refus ↑</th><th>F1 refus ↑</th></tr></thead>
+      <tbody>
+        <tr><td>Random Forest — initial</td><td>0,868 ± 0,018</td><td>0,858 ± 0,048</td><td>0,835 ± 0,017</td></tr>
+        <tr><td>Random Forest — Optuna</td><td>0,878 ± 0,017</td><td>0,868 ± 0,037</td><td>0,841 ± 0,017</td></tr>
+        <tr><td>Gradient Boosting — initial</td><td>0,872 ± 0,013</td><td>0,865 ± 0,043</td><td>0,845 ± 0,022</td></tr>
+        <tr class="selected"><td>Gradient Boosting — Optuna</td><td>0,885 ± 0,016</td><td>0,870 ± 0,036</td><td>0,845 ± 0,015</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Choix figé avant ouverture du test : Gradient Boosting optimisé pour les deux défis.</strong>
+      La MAE CV du régresseur diminue d’environ 4,4 % par rapport à sa version initiale.
+      L’avantage de ROC-AUC sur Random Forest optimisé reste modeste (+0,007), sans supériorité statistique démontrée.</p>
+    <p class="parameters">Régression : 200 arbres, profondeur 1, minimum 9 dossiers/feuille, learning rate ≈ 0,09590.<br>
+      Classification : 50 arbres, profondeur 3, minimum 1 dossier/feuille, learning rate ≈ 0,07570.</p>
+  </section>
+
+  <section>
+    <h2>3. Évaluation finale — 240 dossiers jamais utilisés pour le tuning</h2>
+    <div class="result">
+      <strong>Régression :</strong> R² = 0,656 · MAE = 28,227 points · RMSE = 37,026 points.<br>
+      <strong>Classification :</strong> ROC-AUC = 0,898 · rappel refus = 0,867 · F1 refus = 0,858.
+    </div>
+    <p>Entraînement sur tout le train ; prédictions uniquement sur le test, sans réapprentissage.
+      Matrice de confusion (lignes = réel, colonnes = prédit, ordre refus/accord) :
+      <strong>[[130, 20], [23, 67]]</strong>.
+      20 refus historiques sur 150 sont prédits comme accords ; 23 accords sur 90 sont prédits comme refus.
+      Le rappel des refus atteint 86,7 %. Aucun seuil n’a été ajusté sur le test.</p>
+  </section>
+
+  <section>
+    <h2>4. Compromis, limites et qualité logicielle</h2>
+    <p>Les deux erreurs de décision ont des coûts potentiellement différents, non chiffrés sans hypothèses métier.
+      La MAE ne borne pas chaque erreur ; la ROC-AUC n’est pas un taux de bonnes décisions.
+      Les décisions historiques ne mesurent pas directement les impayés.</p>
+    <p>Petit dataset synthétique, aucune validation externe ou temporelle ; scores CV potentiellement optimistes
+      après sélection et écarts-types non assimilables à des intervalles de confiance.
+      Les attributs socio-démographiques sont conservés : biais, équité et variables proxy restent à auditer.
+      Aucune conformité réglementaire ni aptitude à la production n’est démontrée. Le test consulté ne doit plus guider le tuning.</p>
+    <p><strong>Deux pipelines joblib complets exportés ; 5 tests Pytest réussis</strong> :
+      identité après rechargement, nouveau processus Python, dimensions, probabilités,
+      catégories inconnues et cas numériques manquants/invalides. Charger uniquement des fichiers de confiance,
+      avec le package et les dépendances compatibles.</p>
+  </section>
+
+  <footer>
+    Source : <a href="optimisation_scoring.ipynb">optimisation_scoring.ipynb</a> ·
+    Exports : <a href="../models/optimisation_scoring/">models/optimisation_scoring/</a> ·
+    Tests : <a href="../tests/test_credit_training.py">test_credit_training.py</a>.
+    Synthèse de l’expérience personnelle, distincte du notebook de référence.
+  </footer>
+</main>
+</body>
+</html>
