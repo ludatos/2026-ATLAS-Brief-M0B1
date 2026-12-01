@@ -25,6 +25,51 @@ ne remplace pas le modèle de l'application existante.
 
 Tests ciblés : `uv run pytest tests/test_credit_training.py -q`.
 
+Le [notebook personnel](notebooks/optimisation_scoring.ipynb) exporte ses
+pipelines dans `models/optimisation_scoring/`, sans écraser les exports de
+référence. Exécuter ses cellules de sauvegarde avant les tests de rechargement
+des artefacts personnels. Les tests vérifient notamment les catégories inconnues
+et le chargement depuis un nouveau processus Python.
+La [fiche de synthèse personnelle](notebooks/fiche_synthese_optimisation_scoring.html)
+présente les scores CV et test, les réglages retenus et les limites métier ;
+elle est prévue pour une impression A4 d'une page.
+
+### Utiliser le classifieur optimisé sans réentraînement
+
+Depuis la racine du dépôt, utiliser le modèle déjà fourni
+[`best_classifier_pipeline.joblib`](models/optimisation_scoring/best_classifier_pipeline.joblib).
+Sur une nouvelle installation, `uv sync --locked --python 3.12 --extra dev --extra ml`
+installe les versions verrouillées et le package local `iatos_core`, nécessaire
+au rechargement des transformations métier.
+
+Pour vérifier le chargement et les prédictions sous Windows :
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q 'tests\test_credit_training.py::test_personal_notebook_export_reload[True]' -W error::sklearn.exceptions.InconsistentVersionWarning
+```
+
+Exemple à exécuter avec le même interpréteur, depuis la racine du dépôt :
+
+```python
+import joblib
+import pandas as pd
+
+model = joblib.load(r"models\optimisation_scoring\best_classifier_pipeline.joblib")
+data = pd.read_csv(r"data\credit_risk_dataset.csv", nrows=3)
+X = data.drop(columns=["id_dossier", "score_credit", "decision_octroi"])
+print(model.predict(X))
+print(pd.DataFrame(model.predict_proba(X), columns=model.classes_))
+```
+
+Les classes `0` et `1` correspondent respectivement à un refus et à un accord.
+Ne charger avec `joblib` que des fichiers de confiance.
+
+Le [cours progressif pour débuter](notebooks/cours_scoring_ml.html) reprend les
+les fondements du Machine Learning et les notions du scoring en 13 chapitres,
+avec un cours détaillé sur les métriques, des exercices corrigés, 42 questions de quiz
+interactives et glossaire. Il se consulte localement dans un navigateur, sans
+installation ni transmission des réponses.
+
 ---
 
 ## Brief 6 - Initialisation du Data Mart
