@@ -27,6 +27,41 @@ Tests ciblés : `uv run pytest tests/test_credit_training.py -q`.
 
 ---
 
+## Brief 6 - Initialisation du Data Mart
+
+Au démarrage, le backend crée les tables manquantes du schéma en étoile.
+Il nécessite une base PostgreSQL disponible et une variable `DATABASE_URL`.
+Les identifiants doivent rester hors du code et du dépôt ; les caractères
+réservés dans l'utilisateur et le mot de passe doivent être encodés dans l'URL.
+
+Docker Compose lit les variables `POSTGRES_PASSWORD`,
+`PGADMIN_DEFAULT_PASSWORD` et `DATABASE_URL` depuis un fichier `.env` local,
+ignoré par Git. Renseigner ces trois variables avant de démarrer la stack ;
+les mots de passe ne doivent pas être inscrits dans `docker-compose.yml`.
+Pour le backend conteneurisé, l'URL doit cibler `postgres:5432` ; pour un
+script Python lancé sur la machine hôte, elle doit cibler `localhost:55432`.
+Les scripts Python lisent la variable d'environnement du processus :
+un fichier `.env` seul n'est pas chargé automatiquement par ces scripts.
+
+Pour démarrer PostgreSQL avec Docker puis lancer le backend localement
+depuis PowerShell :
+
+```powershell
+docker compose up -d postgres
+$env:DATABASE_URL = "postgresql+psycopg://<user>:<password>@localhost:55432/iatos_credit_dw"
+uv run uvicorn backend.main:app --reload --port 8000
+```
+
+Remplacer les identifiants par ceux de la base configurée. Pour lancer le
+backend dans Docker Compose, utiliser `postgres:5432` à la place de
+`localhost:55432` dans `DATABASE_URL`, puis exécuter
+`docker compose up --build`. Compose transmet cette variable au backend et
+attend que PostgreSQL soit prêt. En l'absence de configuration ou si la base
+est inaccessible, le backend ne démarre pas. `create_all()` crée les tables
+absentes, mais ne fait pas évoluer les tables existantes.
+
+---
+
 ## 1. Contexte du Projet
 
 L'entreprise **TOS** modernise son architecture décisionnelle et opérationnelle à travers la création d'une plateforme unifiée d'intelligence artificielle : **IA-TOS**.

@@ -47,3 +47,6 @@ logs/
 Thumbs.db
 
 .github/
+
+.env
+.env.*

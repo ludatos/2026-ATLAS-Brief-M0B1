@@ -13,6 +13,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 
 from iatos_core import __version__
+from iatos_core.data_engineering.database import create_db_engine
+from iatos_core.data_engineering.schema_star import init_db
 from iatos_core.logger import logger
 from iatos_core.ml.scoring import CreditScoringPredictor
 from iatos_core.ml.sentiment import SentimentAnalyzer
@@ -45,21 +47,26 @@ document_classifier: DocumentClassifier | None = None
 async def lifespan(app: FastAPI):
     """Cycle de vie de l'application FastAPI.
     
-    Initialise les modeles ML au demarrage et les libere a l'arret.
+    Initialise la base et les modeles ML au demarrage, puis libere les ressources.
     """
     global scoring_predictor, sentiment_analyzer, document_classifier
     logger.info("Demarrage des services FastAPI IA-TOS...")
     
-    # Initialiser les modeles une seule fois
-    scoring_predictor = CreditScoringPredictor()
-    sentiment_analyzer = SentimentAnalyzer()
-    document_classifier = DocumentClassifier()
-    logger.success("Services initialises : credit, sentiment et vision CLIP")
-    
+    engine = create_db_engine()
     try:
+        await run_in_threadpool(init_db, engine)
+        logger.success("Tables du Data Mart initialisees")
+
+        # Initialiser les modeles une seule fois
+        scoring_predictor = CreditScoringPredictor()
+        sentiment_analyzer = SentimentAnalyzer()
+        document_classifier = DocumentClassifier()
+        logger.success("Services initialises : credit, sentiment et vision CLIP")
+
         yield
     finally:
         document_classifier = None
+        await run_in_threadpool(engine.dispose)
         logger.info("Arret des services FastAPI IA-TOS.")
 
 

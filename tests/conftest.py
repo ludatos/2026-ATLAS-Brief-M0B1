@@ -20,7 +20,9 @@ from backend.main import app
 @pytest.fixture(scope="session")
 def client():
     """Fixture retournant un client de test FastAPI."""
-    with patch("iatos_core.ml.vision.pipeline") as load_pipeline:
+    with patch.dict("os.environ", {"DATABASE_URL": "sqlite:///:memory:"}), patch(
+        "iatos_core.ml.vision.pipeline"
+    ) as load_pipeline:
         load_pipeline.return_value.return_value = [
             {"label": "blank paper", "score": 0.7},
             {"label": "bank statement", "score": 0.15},
