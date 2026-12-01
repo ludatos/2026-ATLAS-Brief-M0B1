@@ -1,0 +1,39 @@
+# Stack autonome alternative au Compose principal ; ne pas lancer les deux ensemble.
+# Depuis la racine : docker compose --env-file .env -f notebooks\exercices\docker-compose.yml up -d
+services:
+  # Base de donnees PostgreSQL pour le Data Mart IA-TOS (Brief 6)
+  postgres:
+    image: postgres:16-alpine
+    container_name: iatos-postgres-dw
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: iatos_credit_dw
+      POSTGRES_USER: iatos_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans le fichier .env}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata_dw:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iatos_admin -d iatos_credit_dw"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Interface web d'administration pgAdmin 4 (optionnelle pour visualiser le schema en etoile)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: iatos-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@iatos.com
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Definir PGADMIN_DEFAULT_PASSWORD dans le fichier .env}
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata_dw:
+    driver: local

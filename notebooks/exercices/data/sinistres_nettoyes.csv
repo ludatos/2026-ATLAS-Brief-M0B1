@@ -1,0 +1,287 @@
+id_sinistre,age_conducteur,type_sinistre,montant_sinistre,option_assistance_0km,jours_vehicule_pret,nom_expert,cout_expertise,score_fraude_initial,statut_vehicule
+SIN-2026-0001,47.0,Accident,288.35,Non,0.0,Non requis,0.0,0.19466666666666668,Roulant
+SIN-2026-0002,40.0,Accident,4499.63,Oui,0.0,Expertise Sud,191.9,0.203,Roulant
+SIN-2026-0003,49.0,Accident,406.18,Non,0.0,Non requis,0.0,0.309,Roulant
+SIN-2026-0004,59.0,Accident,570.75,Oui,2.0,Non requis,0.0,0.231,Immobilisé
+SIN-2026-0005,39.0,Accident,3141.99,Oui,3.0,Expertise Sud,388.2,0.334,Immobilisé
+SIN-2026-0006,39.0,Accident,269.76,Non,0.0,Non requis,0.0,0.106,Roulant
+SIN-2026-0007,59.0,Accident,2008.38,Non,0.0,Expertise Sud,223.63,0.465,Immobilisé
+SIN-2026-0009,37.0,Bris de glace,2973.09,Non,0.0,Non requis,0.0,0.69,Immobilisé
+SIN-2026-0010,48.0,Accident,193.27,Oui,3.0,Non requis,0.0,0.237,Roulant
+SIN-2026-0011,37.0,Accident,269.68,Non,0.0,Non requis,0.0,0.482,Immobilisé
+SIN-2026-0012,37.0,Bris de glace,709.15,Oui,0.0,Non requis,0.0,0.754,Roulant
+SIN-2026-0014,21.0,Accident,1069.81,Oui,0.0,Cabinet Martin,328.95,0.476,Roulant
+SIN-2026-0015,23.0,Vol,838.34,Non,0.0,Cabinet Martin,331.44,0.309,Roulant
+SIN-2026-0016,36.0,Bris de glace,3219.03,Oui,2.0,Non requis,0.0,0.316,Immobilisé
+SIN-2026-0017,31.0,Accident,6149.9,Non,0.0,Cabinet Alpha,200.32,0.586,Roulant
+SIN-2026-0018,45.0,Vol,1877.71,Oui,7.0,Cabinet Beta,327.31,0.49733333333333335,Épave
+SIN-2026-0019,32.0,Dégât des eaux,666.28,Non,0.0,Expertise Sud,337.28,0.579,Épave
+SIN-2026-0020,26.0,Accident,784.84,Oui,2.0,Cabinet Beta,296.04,0.496,Immobilisé
+SIN-2026-0021,58.0,Accident,391.21,Oui,3.0,Non requis,0.0,0.635,Roulant
+SIN-2026-0022,42.0,Vol,1188.75,Oui,2.0,Cabinet Alpha,263.23,0.422,Immobilisé
+SIN-2026-0023,43.0,Bris de glace,297.77,Oui,3.0,Non requis,0.0,0.098,Roulant
+SIN-2026-0024,26.0,Accident,1705.29,Non,0.0,Cabinet Alpha,422.71,0.5,Roulant
+SIN-2026-0025,36.0,Accident,5455.93,Oui,0.0,Cabinet Beta,364.16,0.816,Immobilisé
+SIN-2026-0027,29.0,Bris de glace,753.46,Oui,2.0,Non requis,0.0,0.602,Roulant
+SIN-2026-0028,46.0,Bris de glace,1671.62,Oui,3.0,Non requis,0.0,0.211,Épave
+SIN-2026-0029,35.0,Accident,4009.52,Non,0.0,Cabinet Durand,418.72,0.479,Roulant
+SIN-2026-0030,39.0,Bris de glace,3852.18,Non,0.0,Non requis,0.0,0.127,Roulant
+SIN-2026-0031,42.0,Bris de glace,491.27,Oui,2.0,Non requis,0.0,0.41,Épave
+SIN-2026-0032,62.0,Accident,1649.52,Oui,3.0,Cabinet Martin,442.94,0.655,Roulant
+SIN-2026-0033,42.0,Accident,966.34,Non,0.0,Cabinet Beta,429.96,0.328,Immobilisé
+SIN-2026-0034,30.0,Bris de glace,2090.74,Oui,5.0,Non requis,0.0,0.582,Épave
+SIN-2026-0035,51.0,Vol,1490.54,Non,0.0,Cabinet Beta,413.44,0.686,Épave
+SIN-2026-0036,29.0,Bris de glace,164.72,Non,0.0,Non requis,0.0,0.792,Immobilisé
+SIN-2026-0037,44.0,Bris de glace,830.14,Non,0.0,Non requis,0.0,0.238,Roulant
+SIN-2026-0038,20.0,Accident,1285.43,Oui,3.0,Cabinet Beta,417.98,0.369,Roulant
+SIN-2026-0039,27.0,Accident,348.11,Non,0.0,Non requis,0.0,0.172,Immobilisé
+SIN-2026-0040,44.0,Bris de glace,1745.54,Oui,0.0,Non requis,0.0,0.844,Immobilisé
+SIN-2026-0041,50.0,Accident,324.01,Oui,7.0,Non requis,0.0,0.792,Roulant
+SIN-2026-0042,44.0,Accident,578.97,Oui,5.0,Non requis,0.0,0.3013333333333333,Roulant
+SIN-2026-0043,41.0,Accident,3206.87,Oui,3.0,Cabinet Alpha,228.43,0.724,Roulant
+SIN-2026-0044,39.0,Accident,540.76,Non,0.0,Non requis,0.0,0.467,Roulant
+SIN-2026-0045,26.0,Accident,1735.71,Non,0.0,Expertise Sud,391.24,0.549,Immobilisé
+SIN-2026-0046,34.0,Accident,269.65,Non,0.0,Non requis,0.0,0.121,Roulant
+SIN-2026-0047,37.0,Accident,5796.74,Oui,7.0,Cabinet Martin,396.6,0.654,Épave
+SIN-2026-0048,54.0,Accident,859.51,Oui,3.0,Cabinet Beta,252.04,0.152,Immobilisé
+SIN-2026-0049,46.0,Vol,1183.53,Oui,3.0,Cabinet Alpha,283.29,0.711,Roulant
+SIN-2026-0050,23.0,Bris de glace,1265.51,Non,0.0,Non requis,0.0,0.676,Roulant
+SIN-2026-0051,46.0,Bris de glace,1783.0,Oui,3.0,Non requis,0.0,0.617,Roulant
+SIN-2026-0052,38.0,Vol,325.27,Non,0.0,Non requis,0.0,0.079,Roulant
+SIN-2026-0053,35.0,Bris de glace,1091.96,Oui,3.0,Non requis,0.0,0.293,Immobilisé
+SIN-2026-0054,49.0,Accident,647.41,Oui,2.0,Cabinet Alpha,411.82,0.26,Immobilisé
+SIN-2026-0055,53.0,Bris de glace,283.82,Non,0.0,Non requis,0.0,0.338,Immobilisé
+SIN-2026-0056,52.0,Bris de glace,2415.59,Oui,5.0,Non requis,0.0,0.12,Roulant
+SIN-2026-0057,33.0,Bris de glace,827.38,Non,0.0,Non requis,0.0,0.8,Roulant
+SIN-2026-0058,39.0,Accident,1331.44,Non,0.0,Cabinet Beta,233.88,0.493,Immobilisé
+SIN-2026-0059,46.0,Accident,1266.33,Oui,3.0,Cabinet Martin,274.41,0.294,Roulant
+SIN-2026-0060,53.0,Accident,838.92,Oui,2.0,Cabinet Beta,240.19,0.368,Roulant
+SIN-2026-0061,37.0,Accident,5324.22,Oui,2.0,Cabinet Beta,287.59,0.408,Roulant
+SIN-2026-0062,40.0,Bris de glace,1055.94,Non,0.0,Non requis,0.0,0.53,Immobilisé
+SIN-2026-0063,30.0,Bris de glace,315.34,Oui,3.0,Non requis,0.0,0.463,Roulant
+SIN-2026-0064,29.0,Accident,796.08,Non,0.0,Expertise Sud,413.38,0.786,Immobilisé
+SIN-2026-0066,57.0,Bris de glace,1679.21,Non,0.0,Non requis,0.0,0.844,Roulant
+SIN-2026-0067,41.0,Accident,459.33,Oui,3.0,Non requis,0.0,0.731,Roulant
+SIN-2026-0068,42.0,Accident,2306.73,Non,0.0,Cabinet Durand,287.91,0.217,Roulant
+SIN-2026-0069,46.0,Accident,267.66,Non,0.0,Non requis,0.0,0.794,Immobilisé
+SIN-2026-0070,35.0,Accident,2738.89,Oui,3.0,Cabinet Durand,269.41,0.143,Roulant
+SIN-2026-0071,46.0,Accident,381.66,Oui,3.0,Non requis,0.0,0.704,Roulant
+SIN-2026-0072,59.0,Accident,915.07,Non,0.0,Cabinet Alpha,211.14,0.44166666666666665,Roulant
+SIN-2026-0073,42.0,Accident,2569.98,Oui,5.0,Expertise Sud,228.21,0.752,Immobilisé
+SIN-2026-0074,59.0,Accident,1206.75,Non,0.0,Expertise Sud,190.33,0.744,Roulant
+SIN-2026-0075,18.0,Vol,2107.71,Oui,3.0,Cabinet Durand,297.33,0.695,Immobilisé
+SIN-2026-0076,51.0,Accident,1798.9,Oui,2.0,Expertise Sud,297.83,0.682,Épave
+SIN-2026-0077,43.0,Bris de glace,3068.72,Non,0.0,Non requis,0.0,0.616,Roulant
+SIN-2026-0078,39.0,Accident,2565.14,Oui,0.0,Cabinet Durand,211.22,0.115,Immobilisé
+SIN-2026-0079,43.0,Dégât des eaux,762.81,Oui,0.0,Cabinet Durand,231.32,0.372,Roulant
+SIN-2026-0080,20.0,Accident,1819.57,Oui,5.0,Cabinet Alpha,371.37,0.189,Immobilisé
+SIN-2026-0081,40.0,Accident,323.36,Oui,2.0,Non requis,0.0,0.606,Immobilisé
+SIN-2026-0082,46.0,Dégât des eaux,1046.99,Oui,7.0,Cabinet Alpha,320.38,0.327,Immobilisé
+SIN-2026-0083,58.0,Vol,2110.73,Oui,3.0,Cabinet Durand,365.45,0.83,Roulant
+SIN-2026-0084,36.0,Vol,1220.58,Non,0.0,Cabinet Beta,278.34,0.563,Roulant
+SIN-2026-0085,33.0,Accident,1567.62,Oui,5.0,Cabinet Alpha,436.2,0.708,Roulant
+SIN-2026-0087,42.0,Bris de glace,2706.08,Oui,3.0,Non requis,0.0,0.74,Roulant
+SIN-2026-0088,42.0,Dégât des eaux,1028.31,Non,0.0,Cabinet Alpha,374.33,0.788,Roulant
+SIN-2026-0089,36.0,Bris de glace,755.7,Oui,3.0,Non requis,0.0,0.44,Roulant
+SIN-2026-0090,48.0,Bris de glace,2228.79,Non,0.0,Non requis,0.0,0.535,Roulant
+SIN-2026-0091,43.0,Accident,356.34,Oui,3.0,Non requis,0.0,0.4496666666666667,Immobilisé
+SIN-2026-0092,53.0,Vol,1637.34,Oui,3.0,Expertise Sud,316.92,0.19,Roulant
+SIN-2026-0093,34.0,Accident,476.28,Oui,5.0,Non requis,0.0,0.452,Roulant
+SIN-2026-0094,38.0,Accident,3048.31,Oui,5.0,Cabinet Martin,268.07,0.369,Roulant
+SIN-2026-0095,38.0,Accident,889.96,Oui,2.0,Expertise Sud,329.69,0.167,Roulant
+SIN-2026-0096,26.0,Bris de glace,1221.69,Oui,0.0,Non requis,0.0,0.344,Épave
+SIN-2026-0097,45.0,Accident,1525.47,Non,0.0,Cabinet Beta,293.52,0.105,Roulant
+SIN-2026-0098,45.0,Accident,234.22,Oui,0.0,Non requis,0.0,0.071,Immobilisé
+SIN-2026-0099,42.0,Bris de glace,651.67,Oui,2.0,Non requis,0.0,0.158,Épave
+SIN-2026-0100,39.0,Accident,2527.12,Non,0.0,Cabinet Martin,362.88,0.82,Immobilisé
+SIN-2026-0101,26.0,Bris de glace,2195.6,Non,0.0,Non requis,0.0,0.49,Immobilisé
+SIN-2026-0102,37.0,Accident,1375.3,Oui,5.0,Cabinet Beta,346.19,0.823,Immobilisé
+SIN-2026-0103,38.0,Bris de glace,372.57,Oui,5.0,Non requis,0.0,0.396,Épave
+SIN-2026-0104,33.0,Bris de glace,1751.81,Oui,5.0,Non requis,0.0,0.299,Roulant
+SIN-2026-0105,40.0,Accident,1940.54,Non,0.0,Expertise Sud,289.64,0.455,Roulant
+SIN-2026-0106,46.0,Accident,1138.67,Non,0.0,Cabinet Alpha,262.05,0.402,Roulant
+SIN-2026-0107,63.0,Accident,2917.66,Oui,7.0,Cabinet Beta,296.07,0.135,Roulant
+SIN-2026-0108,44.0,Accident,634.76,Non,0.0,Cabinet Durand,343.8,0.563,Roulant
+SIN-2026-0109,45.0,Dégât des eaux,729.32,Non,0.0,Expertise Sud,305.55,0.223,Roulant
+SIN-2026-0110,41.0,Accident,150.25,Oui,0.0,Non requis,0.0,0.546,Roulant
+SIN-2026-0112,42.0,Accident,1409.64,Oui,0.0,Cabinet Durand,307.76,0.172,Roulant
+SIN-2026-0113,43.0,Bris de glace,285.59,Oui,7.0,Non requis,0.0,0.099,Roulant
+SIN-2026-0114,69.0,Vol,268.57,Oui,3.0,Non requis,0.0,0.675,Roulant
+SIN-2026-0115,40.0,Bris de glace,545.61,Oui,3.0,Non requis,0.0,0.418,Roulant
+SIN-2026-0116,45.0,Bris de glace,2069.22,Oui,5.0,Non requis,0.0,0.097,Roulant
+SIN-2026-0117,42.0,Accident,862.39,Non,0.0,Cabinet Beta,357.89,0.846,Immobilisé
+SIN-2026-0118,29.0,Accident,576.04,Oui,0.0,Non requis,0.0,0.096,Roulant
+SIN-2026-0119,55.0,Dégât des eaux,490.34,Oui,3.0,Non requis,0.0,0.606,Roulant
+SIN-2026-0120,50.0,Vol,473.08,Oui,2.0,Non requis,0.0,0.837,Immobilisé
+SIN-2026-0121,51.0,Dégât des eaux,233.47,Non,0.0,Non requis,0.0,0.241,Roulant
+SIN-2026-0122,32.0,Accident,417.42,Oui,0.0,Non requis,0.0,0.164,Roulant
+SIN-2026-0123,57.0,Bris de glace,465.7,Oui,3.0,Non requis,0.0,0.147,Immobilisé
+SIN-2026-0124,27.0,Dégât des eaux,1893.34,Oui,7.0,Expertise Sud,319.17,0.293,Immobilisé
+SIN-2026-0125,48.0,Accident,960.47,Oui,2.0,Cabinet Durand,270.5,0.131,Roulant
+SIN-2026-0126,66.0,Accident,566.53,Non,0.0,Non requis,0.0,0.604,Roulant
+SIN-2026-0127,31.0,Bris de glace,6958.91,Non,0.0,Non requis,0.0,0.1,Épave
+SIN-2026-0128,36.0,Bris de glace,644.76,Oui,2.0,Non requis,0.0,0.458,Roulant
+SIN-2026-0129,43.0,Vol,2789.68,Non,0.0,Cabinet Beta,361.65,0.847,Roulant
+SIN-2026-0130,36.0,Accident,4011.36,Non,0.0,Cabinet Beta,397.77,0.701,Immobilisé
+SIN-2026-0131,25.0,Vol,312.32,Non,0.0,Non requis,0.0,0.4383333333333333,Roulant
+SIN-2026-0132,43.0,Accident,1163.48,Oui,7.0,Cabinet Beta,186.59,0.295,Roulant
+SIN-2026-0133,30.0,Accident,724.86,Oui,7.0,Cabinet Beta,445.66,0.549,Roulant
+SIN-2026-0134,47.0,Accident,679.16,Oui,0.0,Cabinet Durand,409.43,0.472,Immobilisé
+SIN-2026-0135,32.0,Vol,1710.09,Non,0.0,Cabinet Alpha,302.96,0.391,Roulant
+SIN-2026-0136,59.0,Bris de glace,666.28,Oui,3.0,Non requis,0.0,0.155,Immobilisé
+SIN-2026-0137,33.0,Bris de glace,737.47,Oui,3.0,Non requis,0.0,0.759,Roulant
+SIN-2026-0138,38.0,Accident,958.63,Oui,2.0,Cabinet Durand,232.5,0.41,Roulant
+SIN-2026-0139,42.0,Vol,813.45,Non,0.0,Cabinet Martin,313.48,0.206,Roulant
+SIN-2026-0140,28.0,Accident,428.87,Oui,0.0,Non requis,0.0,0.44966666666666666,Immobilisé
+SIN-2026-0141,45.0,Vol,2072.94,Non,0.0,Cabinet Beta,219.84,0.381,Roulant
+SIN-2026-0142,56.0,Accident,2537.22,Non,0.0,Cabinet Alpha,421.02,0.586,Roulant
+SIN-2026-0144,44.0,Bris de glace,811.4,Non,0.0,Non requis,0.0,0.665,Roulant
+SIN-2026-0145,45.0,Accident,623.8,Oui,7.0,Cabinet Beta,227.49,0.059,Épave
+SIN-2026-0146,51.0,Bris de glace,624.6,Non,0.0,Non requis,0.0,0.383,Roulant
+SIN-2026-0147,28.0,Bris de glace,7229.33,Oui,2.0,Non requis,0.0,0.435,Immobilisé
+SIN-2026-0148,27.0,Accident,2322.2,Non,0.0,Cabinet Durand,305.43,0.065,Roulant
+SIN-2026-0149,48.0,Vol,559.99,Non,0.0,Non requis,0.0,0.258,Épave
+SIN-2026-0150,42.0,Accident,1251.07,Non,0.0,Cabinet Durand,247.28,0.658,Roulant
+SIN-2026-0151,45.0,Bris de glace,820.55,Non,0.0,Non requis,0.0,0.16,Roulant
+SIN-2026-0152,46.0,Dégât des eaux,1749.42,Oui,7.0,Cabinet Alpha,303.24,0.478,Roulant
+SIN-2026-0153,35.0,Bris de glace,1693.92,Non,0.0,Non requis,0.0,0.222,Roulant
+SIN-2026-0154,45.0,Accident,2609.43,Non,0.0,Cabinet Martin,360.25,0.06,Roulant
+SIN-2026-0155,45.0,Dégât des eaux,555.33,Oui,7.0,Non requis,0.0,0.33499999999999996,Épave
+SIN-2026-0156,34.0,Bris de glace,1192.48,Oui,5.0,Non requis,0.0,0.831,Roulant
+SIN-2026-0157,63.0,Accident,270.74,Non,0.0,Non requis,0.0,0.691,Immobilisé
+SIN-2026-0158,47.0,Accident,401.07,Non,0.0,Non requis,0.0,0.818,Roulant
+SIN-2026-0159,29.0,Vol,2224.48,Non,0.0,Cabinet Durand,340.77,0.44,Immobilisé
+SIN-2026-0160,49.0,Bris de glace,512.58,Oui,7.0,Non requis,0.0,0.138,Roulant
+SIN-2026-0161,31.0,Bris de glace,559.63,Non,0.0,Non requis,0.0,0.488,Roulant
+SIN-2026-0162,51.0,Vol,1089.39,Oui,3.0,Cabinet Martin,345.42,0.414,Immobilisé
+SIN-2026-0163,55.0,Vol,1911.82,Non,0.0,Cabinet Durand,295.22,0.725,Épave
+SIN-2026-0164,33.0,Accident,469.35,Oui,3.0,Non requis,0.0,0.128,Roulant
+SIN-2026-0165,53.0,Accident,67.72,Non,0.0,Non requis,0.0,0.441,Roulant
+SIN-2026-0166,47.0,Accident,546.66,Non,0.0,Non requis,0.0,0.17,Roulant
+SIN-2026-0167,51.0,Bris de glace,2877.0,Oui,3.0,Non requis,0.0,0.31,Épave
+SIN-2026-0168,63.0,Accident,1443.04,Non,0.0,Cabinet Durand,300.4,0.64,Roulant
+SIN-2026-0169,39.0,Bris de glace,3162.44,Oui,5.0,Non requis,0.0,0.431,Roulant
+SIN-2026-0170,34.0,Vol,443.43,Non,0.0,Non requis,0.0,0.351,Immobilisé
+SIN-2026-0171,32.0,Vol,295.45,Non,0.0,Non requis,0.0,0.366,Roulant
+SIN-2026-0172,42.0,Accident,1587.7,Oui,5.0,Cabinet Beta,380.79,0.418,Roulant
+SIN-2026-0173,41.0,Vol,1328.78,Non,0.0,Cabinet Martin,301.52,0.678,Roulant
+SIN-2026-0174,46.0,Accident,1400.3,Non,0.0,Cabinet Beta,406.76,0.764,Épave
+SIN-2026-0175,45.0,Vol,2313.22,Oui,2.0,Expertise Sud,386.77,0.814,Roulant
+SIN-2026-0176,51.0,Accident,1536.63,Oui,0.0,Cabinet Durand,310.84,0.68,Roulant
+SIN-2026-0177,42.0,Accident,1517.01,Non,0.0,Cabinet Beta,254.14,0.302,Roulant
+SIN-2026-0178,58.0,Vol,1943.03,Non,0.0,Cabinet Alpha,372.66,0.601,Roulant
+SIN-2026-0179,39.0,Accident,1639.15,Non,0.0,Cabinet Beta,253.36,0.4,Roulant
+SIN-2026-0181,49.0,Bris de glace,2457.3,Oui,2.0,Non requis,0.0,0.723,Roulant
+SIN-2026-0182,33.0,Bris de glace,3734.43,Non,0.0,Non requis,0.0,0.081,Roulant
+SIN-2026-0183,30.0,Bris de glace,652.39,Oui,0.0,Non requis,0.0,0.771,Roulant
+SIN-2026-0184,47.0,Bris de glace,1610.74,Oui,3.0,Non requis,0.0,0.419,Roulant
+SIN-2026-0185,40.0,Bris de glace,815.45,Oui,0.0,Non requis,0.0,0.56,Immobilisé
+SIN-2026-0186,50.0,Accident,562.93,Oui,3.0,Non requis,0.0,0.577,Roulant
+SIN-2026-0187,47.0,Accident,631.67,Oui,2.0,Cabinet Alpha,217.36,0.766,Immobilisé
+SIN-2026-0188,41.0,Accident,1629.4,Oui,5.0,Cabinet Beta,283.42,0.559,Immobilisé
+SIN-2026-0190,25.0,Bris de glace,1510.7,Oui,2.0,Non requis,0.0,0.103,Roulant
+SIN-2026-0192,51.0,Bris de glace,1099.63,Oui,2.0,Non requis,0.0,0.17,Roulant
+SIN-2026-0193,44.0,Dégât des eaux,2109.49,Oui,5.0,Cabinet Alpha,292.01,0.64,Roulant
+SIN-2026-0194,28.0,Accident,333.11,Oui,0.0,Non requis,0.0,0.46,Roulant
+SIN-2026-0195,44.0,Bris de glace,1118.47,Oui,3.0,Non requis,0.0,0.594,Roulant
+SIN-2026-0196,46.0,Bris de glace,1178.46,Non,0.0,Non requis,0.0,0.083,Immobilisé
+SIN-2026-0197,32.0,Bris de glace,2003.48,Non,0.0,Non requis,0.0,0.118,Roulant
+SIN-2026-0198,44.0,Accident,372.34,Non,0.0,Non requis,0.0,0.623,Immobilisé
+SIN-2026-0199,43.0,Vol,3626.8,Oui,5.0,Expertise Sud,326.51,0.108,Roulant
+SIN-2026-0200,29.0,Dégât des eaux,1301.02,Oui,0.0,Cabinet Martin,196.81,0.107,Immobilisé
+SIN-2026-0201,46.0,Bris de glace,1357.32,Non,0.0,Non requis,0.0,0.06,Roulant
+SIN-2026-0202,48.0,Bris de glace,795.44,Oui,3.0,Non requis,0.0,0.815,Roulant
+SIN-2026-0203,54.0,Dégât des eaux,1686.51,Oui,5.0,Cabinet Martin,285.16,0.64,Immobilisé
+SIN-2026-0204,42.0,Bris de glace,1139.52,Oui,0.0,Non requis,0.0,0.333,Roulant
+SIN-2026-0205,27.0,Accident,2884.73,Oui,2.0,Cabinet Durand,435.44,0.375,Roulant
+SIN-2026-0206,32.0,Bris de glace,346.13,Oui,2.0,Non requis,0.0,0.33,Épave
+SIN-2026-0207,42.0,Bris de glace,1261.98,Oui,3.0,Non requis,0.0,0.5326666666666666,Roulant
+SIN-2026-0208,48.0,Accident,1520.52,Oui,0.0,Cabinet Alpha,411.32,0.579,Roulant
+SIN-2026-0209,48.0,Bris de glace,944.73,Oui,7.0,Non requis,0.0,0.198,Immobilisé
+SIN-2026-0211,48.0,Dégât des eaux,820.27,Non,0.0,Cabinet Alpha,434.54,0.129,Immobilisé
+SIN-2026-0212,54.0,Bris de glace,1261.06,Non,0.0,Non requis,0.0,0.578,Roulant
+SIN-2026-0213,52.0,Accident,257.76,Non,0.0,Non requis,0.0,0.661,Immobilisé
+SIN-2026-0214,49.0,Dégât des eaux,2373.24,Non,0.0,Expertise Sud,383.44,0.262,Roulant
+SIN-2026-0215,39.0,Vol,746.87,Oui,3.0,Cabinet Martin,325.32,0.067,Immobilisé
+SIN-2026-0216,42.0,Accident,1214.69,Oui,0.0,Cabinet Durand,395.96,0.116,Épave
+SIN-2026-0217,33.0,Dégât des eaux,1470.98,Oui,2.0,Cabinet Beta,311.82,0.824,Immobilisé
+SIN-2026-0218,39.0,Vol,720.08,Non,0.0,Expertise Sud,297.68,0.286,Immobilisé
+SIN-2026-0219,37.0,Bris de glace,987.49,Non,0.0,Non requis,0.0,0.665,Roulant
+SIN-2026-0220,43.0,Bris de glace,215.25,Oui,5.0,Non requis,0.0,0.55,Immobilisé
+SIN-2026-0222,21.0,Accident,2602.05,Oui,5.0,Cabinet Martin,375.53,0.215,Roulant
+SIN-2026-0223,50.0,Accident,281.24,Non,0.0,Non requis,0.0,0.147,Immobilisé
+SIN-2026-0224,24.0,Vol,792.19,Oui,2.0,Cabinet Martin,428.28,0.542,Roulant
+SIN-2026-0225,37.0,Accident,409.98,Oui,5.0,Non requis,0.0,0.67,Immobilisé
+SIN-2026-0226,54.0,Accident,951.28,Oui,5.0,Cabinet Durand,324.21,0.38033333333333336,Immobilisé
+SIN-2026-0227,43.0,Accident,1842.56,Oui,3.0,Cabinet Martin,339.81,0.474,Immobilisé
+SIN-2026-0228,30.0,Bris de glace,2415.95,Oui,7.0,Non requis,0.0,0.084,Roulant
+SIN-2026-0229,34.0,Dégât des eaux,2690.5,Oui,5.0,Cabinet Alpha,202.67,0.825,Roulant
+SIN-2026-0230,49.0,Accident,3128.89,Non,0.0,Cabinet Martin,216.64,0.689,Roulant
+SIN-2026-0231,34.0,Accident,917.88,Oui,3.0,Cabinet Martin,229.07,0.284,Épave
+SIN-2026-0232,44.0,Bris de glace,438.09,Oui,0.0,Non requis,0.0,0.834,Roulant
+SIN-2026-0233,43.0,Bris de glace,1000.57,Non,0.0,Non requis,0.0,0.532,Roulant
+SIN-2026-0234,35.0,Accident,1820.04,Non,0.0,Expertise Sud,282.36,0.516,Immobilisé
+SIN-2026-0235,66.0,Bris de glace,410.84,Oui,7.0,Non requis,0.0,0.648,Roulant
+SIN-2026-0236,49.0,Accident,4138.59,Oui,3.0,Cabinet Beta,302.77,0.699,Roulant
+SIN-2026-0237,20.0,Accident,2249.16,Oui,7.0,Expertise Sud,385.53,0.575,Roulant
+SIN-2026-0238,44.0,Bris de glace,929.59,Oui,7.0,Non requis,0.0,0.152,Immobilisé
+SIN-2026-0239,35.0,Accident,620.98,Non,0.0,Cabinet Martin,255.13,0.321,Roulant
+SIN-2026-0240,51.0,Dégât des eaux,642.07,Oui,7.0,Cabinet Martin,248.11,0.792,Roulant
+SIN-2026-0241,33.0,Accident,1163.71,Oui,2.0,Cabinet Alpha,306.98,0.5116666666666667,Roulant
+SIN-2026-0242,41.0,Bris de glace,912.76,Non,0.0,Non requis,0.0,0.348,Roulant
+SIN-2026-0243,48.0,Bris de glace,2345.85,Oui,0.0,Non requis,0.0,0.396,Roulant
+SIN-2026-0244,42.0,Accident,833.49,Oui,2.0,Cabinet Durand,194.06,0.402,Roulant
+SIN-2026-0245,29.0,Bris de glace,1643.2,Oui,7.0,Non requis,0.0,0.54,Roulant
+SIN-2026-0247,42.0,Dégât des eaux,1360.67,Oui,7.0,Cabinet Alpha,390.93,0.243,Roulant
+SIN-2026-0248,35.0,Accident,912.29,Non,0.0,Cabinet Alpha,383.64,0.147,Immobilisé
+SIN-2026-0249,61.0,Accident,1931.73,Oui,0.0,Cabinet Beta,233.83,0.208,Épave
+SIN-2026-0250,46.0,Accident,1954.78,Oui,7.0,Cabinet Alpha,347.76,0.76,Immobilisé
+SIN-2026-0251,28.0,Dégât des eaux,1584.37,Non,0.0,Cabinet Beta,214.08,0.567,Immobilisé
+SIN-2026-0252,52.0,Bris de glace,1782.93,Non,0.0,Non requis,0.0,0.279,Roulant
+SIN-2026-0253,65.0,Bris de glace,515.17,Non,0.0,Non requis,0.0,0.703,Roulant
+SIN-2026-0254,53.0,Accident,1420.26,Non,0.0,Cabinet Alpha,332.27,0.739,Roulant
+SIN-2026-0255,25.0,Bris de glace,2979.05,Non,0.0,Non requis,0.0,0.727,Roulant
+SIN-2026-0256,37.0,Accident,1624.77,Oui,3.0,Cabinet Beta,305.56,0.383,Épave
+SIN-2026-0257,56.0,Vol,480.79,Oui,2.0,Non requis,0.0,0.252,Immobilisé
+SIN-2026-0258,34.0,Accident,1053.83,Non,0.0,Expertise Sud,387.06,0.654,Roulant
+SIN-2026-0259,47.0,Accident,1480.27,Oui,3.0,Cabinet Beta,343.59,0.418,Roulant
+SIN-2026-0260,51.0,Accident,598.29,Non,0.0,Non requis,0.0,0.724,Immobilisé
+SIN-2026-0261,32.0,Bris de glace,369.96,Non,0.0,Non requis,0.0,0.633,Roulant
+SIN-2026-0262,41.0,Bris de glace,851.6,Oui,5.0,Non requis,0.0,0.671,Roulant
+SIN-2026-0263,18.0,Accident,606.28,Oui,3.0,Cabinet Alpha,390.0,0.575,Immobilisé
+SIN-2026-0264,31.0,Vol,1084.17,Non,0.0,Cabinet Beta,440.47,0.192,Roulant
+SIN-2026-0265,39.0,Bris de glace,307.01,Oui,3.0,Non requis,0.0,0.486,Roulant
+SIN-2026-0266,28.0,Bris de glace,1722.89,Non,0.0,Non requis,0.0,0.838,Roulant
+SIN-2026-0267,60.0,Accident,660.05,Oui,0.0,Cabinet Alpha,336.24,0.8,Immobilisé
+SIN-2026-0268,26.0,Accident,2432.32,Non,0.0,Expertise Sud,335.47,0.085,Roulant
+SIN-2026-0269,37.0,Bris de glace,878.73,Oui,7.0,Non requis,0.0,0.507,Roulant
+SIN-2026-0270,43.0,Accident,1074.58,Non,0.0,Cabinet Martin,287.1,0.155,Roulant
+SIN-2026-0271,58.0,Accident,954.87,Oui,0.0,Cabinet Beta,200.52,0.631,Roulant
+SIN-2026-0272,42.0,Vol,632.37,Oui,2.0,Cabinet Beta,207.51,0.704,Roulant
+SIN-2026-0273,55.0,Dégât des eaux,7925.36,Oui,2.0,Expertise Sud,409.58,0.221,Immobilisé
+SIN-2026-0274,42.0,Accident,737.53,Non,0.0,Cabinet Durand,397.49,0.455,Roulant
+SIN-2026-0275,42.0,Accident,2486.96,Non,0.0,Cabinet Durand,391.31,0.723,Immobilisé
+SIN-2026-0277,44.0,Accident,1476.91,Oui,3.0,Expertise Sud,323.84,0.484,Roulant
+SIN-2026-0278,35.0,Accident,1608.56,Oui,5.0,Expertise Sud,198.62,0.522,Roulant
+SIN-2026-0279,43.0,Accident,1075.63,Non,0.0,Expertise Sud,183.42,0.457,Roulant
+SIN-2026-0280,38.0,Bris de glace,694.5,Non,0.0,Non requis,0.0,0.288,Roulant
+SIN-2026-0281,43.0,Bris de glace,888.33,Oui,3.0,Non requis,0.0,0.502,Roulant
+SIN-2026-0282,49.0,Accident,794.23,Oui,3.0,Cabinet Martin,402.03,0.601,Roulant
+SIN-2026-0283,59.0,Accident,7492.22,Oui,3.0,Cabinet Alpha,297.05,0.749,Roulant
+SIN-2026-0284,28.0,Accident,1076.98,Oui,3.0,Expertise Sud,351.61,0.559,Roulant
+SIN-2026-0285,65.0,Bris de glace,1668.89,Oui,0.0,Non requis,0.0,0.659,Immobilisé
+SIN-2026-0286,21.0,Accident,4561.01,Non,0.0,Cabinet Martin,370.97,0.178,Épave
+SIN-2026-0287,40.0,Accident,544.0,Oui,2.0,Non requis,0.0,0.419,Roulant
+SIN-2026-0288,48.0,Vol,1130.18,Non,0.0,Cabinet Martin,227.56,0.057,Roulant
+SIN-2026-0289,45.0,Accident,884.17,Oui,0.0,Cabinet Durand,440.68,0.247,Roulant
+SIN-2026-0290,35.0,Bris de glace,1023.61,Oui,2.0,Non requis,0.0,0.631,Roulant
+SIN-2026-0291,40.0,Accident,950.31,Non,0.0,Expertise Sud,346.3,0.843,Roulant
+SIN-2026-0292,37.0,Accident,610.63,Non,0.0,Cabinet Durand,389.15,0.129,Immobilisé
+SIN-2026-0293,36.0,Accident,1282.19,Non,0.0,Cabinet Martin,297.61,0.371,Roulant
+SIN-2026-0294,51.0,Bris de glace,468.67,Oui,7.0,Non requis,0.0,0.69,Roulant
+SIN-2026-0295,46.0,Vol,2418.99,Oui,3.0,Cabinet Durand,252.47,0.213,Immobilisé
+SIN-2026-0296,34.0,Vol,1805.6,Non,0.0,Cabinet Beta,404.3,0.494,Roulant
+SIN-2026-0297,52.0,Accident,738.95,Oui,3.0,Cabinet Alpha,255.31,0.636,Immobilisé
+SIN-2026-0298,45.0,Bris de glace,768.17,Oui,7.0,Non requis,0.0,0.543,Roulant
+SIN-2026-0299,51.0,Accident,1367.05,Oui,0.0,Cabinet Martin,245.84,0.2,Roulant
+SIN-2026-0300,49.0,Accident,578.92,Oui,5.0,Non requis,0.0,0.3553333333333333,Roulant

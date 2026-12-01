@@ -1,0 +1,7 @@
+contrat_id,numero_police,branche,formule,franchise
+1,POL-AUTO-TIERS,Auto,Tiers Simple,450.0
+2,POL-AUTO-TOUSRISQUES,Auto,Tous Risques,150.0
+3,POL-HAB-ESSENTIEL,Habitation,Essentiel,200.0
+4,POL-HAB-CONFORT,Habitation,Confort Plus,100.0
+5,POL-PRO-RC,Professionnel,RC Pro,500.0
+6,POL-AUTO-PREMIUM,Auto,Premium VIP,0.0
